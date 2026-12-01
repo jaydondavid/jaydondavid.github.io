@@ -76,7 +76,7 @@
   .day[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
   .day[aria-pressed="true"] .z, .day[aria-pressed="true"] .p { color: #c9ced6; }
 
-  .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 18px; align-items: start; }
   @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -158,7 +158,7 @@
   @media (max-width: 640px) {
     .item-row { flex-direction: column; }
     .map-wrap { overflow-x: auto; }
-    #plan { min-width: 640px; }
+    #plan { min-width: 760px; }
     .issue-table thead { display: none; }
     .issue-table, .issue-table tbody { display: block; }
     .issue-table tr {
@@ -337,29 +337,29 @@
 
   /* ---------- Sample office ---------- */
   var ZONES = {
-    A: { name: "Zone A", label: "Arrival & meeting", fill: "#cfdcea", stroke: "#5b7896" },
-    B: { name: "Zone B", label: "North workspace", fill: "#d6e5cc", stroke: "#5e7f4c" },
-    C: { name: "Zone C", label: "Pantry & wellness", fill: "#f1dcbf", stroke: "#a0733a" },
-    D: { name: "Zone D", label: "South workspace & support", fill: "#e2d4e6", stroke: "#7d5c87" }
+    A: { name: "Zone A", label: "Arrival & meeting", fill: "#e2eaf3", stroke: "#5b7896" },
+    B: { name: "Zone B", label: "North workspace", fill: "#e5eedf", stroke: "#5e7f4c" },
+    C: { name: "Zone C", label: "Pantry & wellness", fill: "#f6ead9", stroke: "#a0733a" },
+    D: { name: "Zone D", label: "South workspace & support", fill: "#eee4f0", stroke: "#7d5c87" }
   };
 
   var ROOMS = [
-    { id: "reception", name: "Reception", zone: "A", x: 20, y: 20, w: 180, h: 130 },
-    { id: "lounge", name: "Lobby Lounge", zone: "A", x: 20, y: 150, w: 180, h: 130 },
-    { id: "board", name: "Boardroom", zone: "A", x: 200, y: 20, w: 200, h: 140 },
-    { id: "mr1", name: "Meeting Room 1", zone: "A", x: 200, y: 160, w: 200, h: 120 },
-    { id: "north", name: "Open Workspace North", zone: "B", x: 400, y: 20, w: 360, h: 260 },
-    { id: "focus1", name: "Focus Room 1", zone: "B", x: 760, y: 20, w: 110, h: 120 },
-    { id: "focus2", name: "Focus Room 2", zone: "B", x: 870, y: 20, w: 110, h: 120 },
-    { id: "booths", name: "Phone Booths", zone: "B", x: 760, y: 140, w: 220, h: 140 },
-    { id: "pantry", name: "Pantry", zone: "C", x: 20, y: 320, w: 200, h: 130 },
-    { id: "cafe", name: "Café Seating", zone: "C", x: 20, y: 450, w: 200, h: 130 },
-    { id: "mr2", name: "Meeting Room 2", zone: "C", x: 220, y: 320, w: 180, h: 130 },
-    { id: "wellness", name: "Wellness Room", zone: "C", x: 220, y: 450, w: 180, h: 130 },
-    { id: "south", name: "Open Workspace South", zone: "D", x: 400, y: 320, w: 360, h: 260 },
-    { id: "print", name: "Print & Copy", zone: "D", x: 760, y: 320, w: 220, h: 90 },
-    { id: "storage", name: "Storage", zone: "D", x: 760, y: 410, w: 110, h: 170 },
-    { id: "itcloset", name: "IT Closet", zone: "D", x: 870, y: 410, w: 110, h: 170 }
+    { id: "reception", name: "Reception", zone: "A", x: 20, y: 20, w: 180, h: 130, lx: 70, ly: 118 },
+    { id: "lounge", name: "Lobby Lounge", zone: "A", x: 20, y: 150, w: 180, h: 130, lx: 105, ly: 258 },
+    { id: "board", name: "Boardroom", zone: "A", x: 200, y: 20, w: 200, h: 140, lx: 300, ly: 141 },
+    { id: "mr1", name: "Meeting Room 1", zone: "A", x: 200, y: 160, w: 200, h: 120, lx: 300, ly: 263 },
+    { id: "north", name: "Open Workspace North", zone: "B", x: 400, y: 20, w: 360, h: 260, lx: 580, ly: 142 },
+    { id: "focus1", name: "Focus Room 1", zone: "B", x: 760, y: 20, w: 110, h: 120, lx: 815, ly: 104 },
+    { id: "focus2", name: "Focus Room 2", zone: "B", x: 870, y: 20, w: 110, h: 120, lx: 925, ly: 104 },
+    { id: "booths", name: "Phone Booths", zone: "B", x: 760, y: 140, w: 220, h: 140, lx: 870, ly: 256 },
+    { id: "pantry", name: "Pantry", zone: "C", x: 20, y: 320, w: 200, h: 130, lx: 60, ly: 424 },
+    { id: "cafe", name: "Café Seating", zone: "C", x: 20, y: 450, w: 200, h: 130, lx: 109, ly: 522 },
+    { id: "mr2", name: "Meeting Room 2", zone: "C", x: 220, y: 320, w: 180, h: 130, lx: 310, ly: 428 },
+    { id: "wellness", name: "Wellness Room", zone: "C", x: 220, y: 450, w: 180, h: 130, lx: 290, ly: 500 },
+    { id: "south", name: "Open Workspace South", zone: "D", x: 400, y: 320, w: 360, h: 260, lx: 580, ly: 452 },
+    { id: "print", name: "Print & Copy", zone: "D", x: 760, y: 320, w: 220, h: 90, lx: 860, ly: 388 },
+    { id: "storage", name: "Storage", zone: "D", x: 760, y: 410, w: 110, h: 170, lx: 815, ly: 500 },
+    { id: "itcloset", name: "IT Closet", zone: "D", x: 870, y: 410, w: 110, h: 170, lx: 925, ly: 440 }
   ];
   var CORRIDOR = { id: "corridor", name: "Corridor", zone: null, x: 20, y: 280, w: 960, h: 40 };
 
@@ -430,9 +430,9 @@
         tue: { "tue-0": { s: "pass" }, "tue-1": { s: "issue", n: "Loose cables at desks N-14 to N-16" } }
       },
       issues: [
-        { id: 1, x: 340, y: 128, room: "board", item: "mon-2", desc: "Two boardroom chairs missing, likely moved to Meeting Room 2", prio: "Medium", owner: "Facilities", status: "open", day: "mon" },
-        { id: 2, x: 560, y: 120, room: "north", item: "tue-1", desc: "Loose cables under desks N-14 to N-16", prio: "Low", owner: "IT / AV", status: "open", day: "tue" },
-        { id: 3, x: 160, y: 422, room: "pantry", item: "wed-1", desc: "Coffee machine showing descale warning", prio: "Medium", owner: "Food service", status: "resolved", day: "wed" },
+        { id: 1, x: 376, y: 138, room: "board", item: "mon-2", desc: "Two boardroom chairs missing, likely moved to Meeting Room 2", prio: "Medium", owner: "Facilities", status: "open", day: "mon" },
+        { id: 2, x: 470, y: 136, room: "north", item: "tue-1", desc: "Loose cables under desks N-14 to N-16", prio: "Low", owner: "IT / AV", status: "open", day: "tue" },
+        { id: 3, x: 205, y: 398, room: "pantry", item: "wed-1", desc: "Coffee machine showing descale warning", prio: "Medium", owner: "Food service", status: "resolved", day: "wed" },
         { id: 4, x: 925, y: 545, room: "itcloset", item: "thu-4", desc: "IT closet door left unlocked", prio: "High", owner: "Security", status: "open", day: "thu" }
       ],
       nextId: 5
@@ -504,40 +504,243 @@
     opts = opts || {};
     var activeZone = opts.activeZone; // null = all zones (Friday)
     var font = "Segoe UI, Helvetica, Arial, sans-serif";
+    var WALL = "#2b3038", FLOOR = "#fcfbf8", FURN = "#8d949e", FURN_OFF = "#c3c7cd";
+    function isOn(zone) { return !activeZone || activeZone === zone; }
+    function A(o, extra) { for (var k in extra) o[k] = extra[k]; return o; }
+
+    // ---------- base ----------
     el("rect", { x: 0, y: 0, width: 1000, height: 600, fill: "#ffffff" }, svg);
-    el("rect", { x: CORRIDOR.x, y: CORRIDOR.y, width: CORRIDOR.w, height: CORRIDOR.h, fill: "#f1efe9" }, svg);
-    var ct = el("text", { x: 500, y: 305, "text-anchor": "middle", "font-family": font, "font-size": 13, fill: "#8a919b", "letter-spacing": "2" }, svg);
-    ct.textContent = "CORRIDOR";
+    el("rect", { x: 20, y: 20, width: 960, height: 560, fill: FLOOR }, svg);
+    el("rect", { x: CORRIDOR.x, y: CORRIDOR.y, width: CORRIDOR.w, height: CORRIDOR.h, fill: "#f2f0eb" }, svg);
 
+    // zone tint per room
     ROOMS.forEach(function (r) {
-      var z = ZONES[r.zone];
-      var on = !activeZone || activeZone === r.zone;
-      el("rect", {
-        x: r.x, y: r.y, width: r.w, height: r.h,
-        fill: on ? z.fill : "#f3f2ee", stroke: "#9aa1ab", "stroke-width": 1.5
+      el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, fill: isOn(r.zone) ? ZONES[r.zone].fill : FLOOR }, svg);
+    });
+
+    // ---------- furniture ----------
+    var fg = el("g", { fill: "#ffffff", "stroke-width": 1, "stroke-linejoin": "round" }, svg);
+    function F(zone) { return { stroke: isOn(zone) ? FURN : FURN_OFF }; }
+    function rect(z, x, y, w, h, rx, extra) { return el("rect", A(A({ x: x, y: y, width: w, height: h, rx: rx || 0 }, F(z)), extra || {}), fg); }
+    function circ(z, cx, cy, r, extra) { return el("circle", A(A({ cx: cx, cy: cy, r: r }, F(z)), extra || {}), fg); }
+    function line(z, x1, y1, x2, y2) { return el("line", A({ x1: x1, y1: y1, x2: x2, y2: y2, fill: "none" }, F(z)), fg); }
+    function path(z, d, extra) { return el("path", A(A({ d: d }, F(z)), extra || {}), fg); }
+    // chair facing a direction: "up" means the person faces up (back of chair at bottom)
+    function chair(z, cx, cy, dir) {
+      var g = el("g", { transform: "translate(" + cx + " " + cy + ") rotate(" + ({ up: 0, right: 90, down: 180, left: 270 }[dir] || 0) + ")" }, fg);
+      el("rect", A({ x: -6, y: -5, width: 12, height: 10, rx: 3, fill: "#ffffff" }, F(z)), g);
+      el("line", A({ x1: -6, y1: 6.5, x2: 6, y2: 6.5 }, F(z)), g);
+    }
+    function meetingTable(z, x, y, w, h, perSide, ends) {
+      rect(z, x, y, w, h, Math.min(h / 2, 14));
+      for (var i = 0; i < perSide; i++) {
+        var cx = x + w * (i + 0.5) / perSide;
+        chair(z, cx, y - 9, "down");
+        chair(z, cx, y + h + 9, "up");
+      }
+      if (ends) { chair(z, x - 10, y + h / 2, "right"); chair(z, x + w + 10, y + h / 2, "left"); }
+    }
+    // bench of desks: cols wide, 2 deep (back to back), chairs on both long sides
+    function desks(z, x, y, cols) {
+      var dw = 38, dh = 22;
+      for (var c = 0; c < cols; c++) {
+        for (var r = 0; r < 2; r++) {
+          var dx = x + c * dw, dy = y + r * dh;
+          rect(z, dx, dy, dw, dh, 1);
+          line(z, dx + 9, r ? dy + 4 : dy + dh - 4, dx + dw - 9, r ? dy + 4 : dy + dh - 4); // monitor
+          chair(z, dx + dw / 2, r ? dy + dh + 9 : dy - 9, r ? "up" : "down");
+        }
+      }
+    }
+    function plant(z, cx, cy) { circ(z, cx, cy, 7); circ(z, cx, cy, 3); }
+    function sofa(z, x, y, w, h, back) {
+      rect(z, x, y, w, h, 4);
+      if (back === "top") rect(z, x + 3, y + 3, w - 6, 6, 2);
+      if (back === "bottom") rect(z, x + 3, y + h - 9, w - 6, 6, 2);
+      if (back === "left") rect(z, x + 3, y + 3, 6, h - 6, 2);
+      if (back === "right") rect(z, x + w - 9, y + 3, 6, h - 6, 2);
+    }
+
+    // Zone A
+    path("A", "M118 34 h70 v62 h-14 v-48 h-56 z");            // L-shaped reception desk
+    chair("A", 160, 70, "left");
+    plant("A", 40, 40); plant("A", 40, 132);
+    sofa("A", 34, 168, 26, 76, "left");
+    sofa("A", 70, 168, 76, 24, "top");
+    rect("A", 80, 205, 56, 32, 3);                            // coffee table
+    circ("A", 170, 214, 12); circ("A", 170, 250, 12);         // armchairs
+    meetingTable("A", 240, 60, 120, 44, 5, true);
+    line("A", 395, 55, 395, 125);                             // wall screen
+    meetingTable("A", 246, 196, 108, 36, 4, false);
+    line("A", 395, 190, 395, 250);
+
+    // Zone B
+    desks("B", 430, 52, 3); desks("B", 600, 52, 3);
+    desks("B", 430, 172, 3); desks("B", 600, 172, 3);
+    plant("B", 580, 40); plant("B", 580, 260); plant("B", 742, 150);
+    rect("B", 792, 44, 46, 30, 3); chair("B", 815, 86, "up");                 // focus 1
+    rect("B", 902, 44, 46, 30, 3); chair("B", 925, 86, "up");                 // focus 2
+    [778, 830, 882, 934].forEach(function (x) {                                // phone pods
+      rect("B", x, 176, 40, 44, 6);
+      rect("B", x + 6, 182, 28, 10, 2);
+      chair("B", x + 20, 206, "up");
+    });
+
+    // Zone C
+    rect("C", 28, 326, 186, 22, 1);                           // counter
+    rect("C", 120, 330, 30, 14, 3); circ("C", 135, 337, 3);   // sink
+    rect("C", 28, 356, 30, 40, 1); line("C", 28, 374, 58, 374); // fridge
+    rect("C", 176, 330, 18, 14, 2);                           // coffee machine
+    rect("C", 84, 380, 104, 30, 2);                           // island
+    [96, 122, 148, 174].forEach(function (x) { circ("C", x, 420, 5); });  // stools
+    [[56, 486], [162, 486]].forEach(function (p) {
+      circ("C", p[0], p[1], 14);
+      chair("C", p[0], p[1] - 22, "down"); chair("C", p[0], p[1] + 22, "up");
+      chair("C", p[0] - 22, p[1], "right"); chair("C", p[0] + 22, p[1], "left");
+    });
+    sofa("C", 30, 556, 180, 16, "bottom");                     // banquette
+    rect("C", 38, 530, 28, 16, 2); rect("C", 152, 530, 28, 16, 2);
+    meetingTable("C", 258, 356, 104, 36, 4, false);
+    line("C", 225, 350, 225, 418);
+    sofa("C", 234, 540, 90, 28, "bottom");                    // daybed
+    circ("C", 360, 486, 12);                                  // armchair
+    rect("C", 362, 548, 30, 22, 3); circ("C", 377, 559, 4);   // sink
+
+    // Zone D
+    desks("D", 430, 360, 3); desks("D", 600, 360, 3);
+    desks("D", 430, 478, 3); desks("D", 600, 478, 3);
+    plant("D", 580, 340); plant("D", 580, 562); plant("D", 742, 450);
+    rect("D", 772, 330, 54, 32, 3); line("D", 778, 340, 820, 340);  // printers
+    rect("D", 838, 330, 54, 32, 3); line("D", 844, 340, 886, 340);
+    rect("D", 908, 330, 64, 20, 1);                                  // supply cabinet
+    [[768, 420, 22, 150], [840, 420, 22, 150]].forEach(function (s) {  // shelving
+      rect("D", s[0], s[1], s[2], s[3], 1);
+      for (var yy = s[1] + 15; yy < s[1] + s[3]; yy += 15) line("D", s[0], yy, s[0] + s[2], yy);
+    });
+    [880, 912, 944].forEach(function (x) {                            // server racks
+      rect("D", x, 470, 26, 44, 1);
+      line("D", x, 470, x + 26, 514); line("D", x + 26, 470, x, 514);
+    });
+
+    // structural columns
+    [[572, 105], [572, 215], [572, 415], [572, 525]].forEach(function (c) {
+      el("rect", { x: c[0] - 5, y: c[1] - 5, width: 10, height: 10, fill: WALL }, svg);
+    });
+
+    // ---------- walls ----------
+    var wg = el("g", { fill: "none", stroke: WALL, "stroke-width": 4, "stroke-linecap": "square" }, svg);
+    ROOMS.forEach(function (r) { el("rect", { x: r.x, y: r.y, width: r.w, height: r.h }, wg); });
+    el("rect", { x: 20, y: 20, width: 960, height: 560, "stroke-width": 9 }, wg);
+
+    // openings in walls (no door): covered with floor colour
+    function gapH(x, y, w) { el("rect", { x: x, y: y - 3, width: w, height: 6, fill: FLOOR }, svg); }
+    function gapV(x, y, h) { el("rect", { x: x - 3, y: y, width: 6, height: h, fill: FLOOR }, svg); }
+    // doors: gap plus leaf and swing arc. dir = side the door swings into
+    var dg = el("g", { fill: "none", stroke: "#5b626c", "stroke-width": 1.2 }, svg);
+    function doorH(x, y, w, dir) {              // on a horizontal wall, hinge at x
+      gapH(x, y, w);
+      var s = dir === "up" ? -1 : 1;
+      el("line", { x1: x, y1: y, x2: x, y2: y + s * w }, dg);
+      el("path", { d: "M" + (x + w) + " " + y + " A" + w + " " + w + " 0 0 " + (s > 0 ? 1 : 0) + " " + x + " " + (y + s * w), "stroke-dasharray": "3 2" }, dg);
+    }
+    function doorV(x, y, h, dir) {              // on a vertical wall, hinge at y
+      gapV(x, y, h);
+      var s = dir === "left" ? -1 : 1;
+      el("line", { x1: x, y1: y, x2: x + s * h, y2: y }, dg);
+      el("path", { d: "M" + x + " " + (y + h) + " A" + h + " " + h + " 0 0 " + (s > 0 ? 0 : 1) + " " + (x + s * h) + " " + y, "stroke-dasharray": "3 2" }, dg);
+    }
+
+    gapH(28, 150, 130);                 // reception open to lounge
+    gapH(28, 450, 150);                 // pantry open to cafe
+    gapH(540, 280, 100);                // north workspace to corridor
+    gapH(540, 320, 100);                // south workspace to corridor
+    gapV(760, 160, 100);                // north workspace to phone booths
+    gapH(790, 320, 80);                 // print area to corridor
+    doorH(28, 280, 30, "up");           // lounge
+    doorV(200, 98, 30, "right");        // boardroom from reception
+    doorH(206, 280, 30, "up");          // meeting room 1
+    doorV(760, 92, 28, "left");         // focus 1
+    doorH(940, 140, 28, "down");        // focus 2 to booths
+    doorH(930, 280, 30, "up");          // booths to corridor
+    doorH(190, 320, 28, "down");        // pantry side door
+    doorH(360, 320, 30, "down");        // meeting room 2
+    doorV(400, 470, 28, "left");        // wellness
+    doorH(796, 410, 28, "down");        // storage
+    doorH(940, 410, 28, "down");        // IT closet
+
+    // main entry: double door on the west wall
+    el("rect", { x: 14, y: 52, width: 12, height: 48, fill: FLOOR }, svg);
+    el("path", { d: "M20 52 L44 52 M20 100 L44 100", fill: "none", stroke: "#5b626c", "stroke-width": 1.2 }, svg);
+    el("path", { d: "M20 76 A24 24 0 0 0 44 52 M20 76 A24 24 0 0 1 44 100", fill: "none", stroke: "#5b626c", "stroke-width": 1.2, "stroke-dasharray": "3 2" }, svg);
+    var en = el("text", { x: 10, y: 80, "text-anchor": "middle", "font-family": font, "font-size": 9, "font-weight": 700, fill: "#5b626c", transform: "rotate(-90 10 76)", "letter-spacing": "1" }, svg);
+    en.textContent = "ENTRY";
+
+    // windows on the exterior wall
+    var winG = el("g", {}, svg);
+    function winH(x, y, w) {
+      el("rect", { x: x, y: y - 4.5, width: w, height: 9, fill: "#ffffff" }, winG);
+      el("path", { d: "M" + x + " " + (y - 4.5) + " h" + w + " M" + x + " " + y + " h" + w + " M" + x + " " + (y + 4.5) + " h" + w + " M" + x + " " + (y - 4.5) + " v9 M" + (x + w) + " " + (y - 4.5) + " v9", stroke: WALL, "stroke-width": 1, fill: "none" }, winG);
+    }
+    function winV(x, y, h) {
+      el("rect", { x: x - 4.5, y: y, width: 9, height: h, fill: "#ffffff" }, winG);
+      el("path", { d: "M" + (x - 4.5) + " " + y + " v" + h + " M" + x + " " + y + " v" + h + " M" + (x + 4.5) + " " + y + " v" + h + " M" + (x - 4.5) + " " + y + " h9 M" + (x - 4.5) + " " + (y + h) + " h9", stroke: WALL, "stroke-width": 1, fill: "none" }, winG);
+    }
+    [[230, 140], [430, 90], [550, 90], [670, 70], [780, 70], [890, 70]].forEach(function (w) { winH(w[0], 20, w[1]); });
+    [[40, 150], [250, 130], [430, 90], [550, 90], [670, 70], [780, 70]].forEach(function (w) { winH(w[0], 580, w[1]); });
+    [[170, 90], [340, 90], [470, 90]].forEach(function (w) { winV(20, w[0], w[1]); });
+    [[40, 80], [170, 90]].forEach(function (w) { winV(980, w[0], w[1]); });
+
+    // ---------- labels ----------
+    function halo(r) { return isOn(r.zone) ? ZONES[r.zone].fill : FLOOR; }
+    ROOMS.forEach(function (r) {
+      var on = isOn(r.zone);
+      var name = el("text", {
+        x: r.lx, y: r.ly, "text-anchor": "middle", "font-family": font, "font-size": 12, "font-weight": 700,
+        "letter-spacing": "0.5", fill: on ? "#1b1f24" : "#a3a9b1",
+        stroke: halo(r), "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
       }, svg);
-      var lines = r.w < 130 && r.name.indexOf(" ") > 0 ? [r.name.slice(0, r.name.lastIndexOf(" ")), r.name.slice(r.name.lastIndexOf(" ") + 1)] : [r.name];
-      lines.forEach(function (ln, i) {
-        var t = el("text", {
-          x: r.x + r.w / 2, y: r.y + r.h / 2 + (i - (lines.length - 1) / 2) * 17 + 5,
-          "text-anchor": "middle", "font-family": font, "font-size": 14, "font-weight": 600,
-          fill: on ? "#1b1f24" : "#9aa1ab"
+      var label = r.name.toUpperCase(), extra = 0;
+      if (label.length * 7.6 > r.w - 20 && label.indexOf(" ") > 0) {   // too wide: wrap the last word
+        var cut = label.indexOf(" ");
+        name.textContent = label.slice(0, cut);
+        var l2 = el("text", {
+          x: r.lx, y: r.ly + 13, "text-anchor": "middle", "font-family": font, "font-size": 12, "font-weight": 700,
+          "letter-spacing": "0.5", fill: on ? "#1b1f24" : "#a3a9b1",
+          stroke: halo(r), "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
         }, svg);
-        t.textContent = ln;
-      });
+        l2.textContent = label.slice(cut + 1);
+        extra = 13;
+      } else {
+        name.textContent = label;
+      }
+      var area = el("text", {
+        x: r.lx, y: r.ly + 13 + extra, "text-anchor": "middle", "font-family": font, "font-size": 10.5,
+        fill: on ? "#5b626c" : "#b8bdc4", stroke: halo(r), "stroke-width": 4, "paint-order": "stroke"
+      }, svg);
+      area.textContent = Math.round(r.w * r.h / 100) + " SF";
     });
 
-    // zone tags in the top-left corner of each zone
-    var tags = { A: [26, 38], B: [406, 38], C: [26, 338], D: [406, 338] };
+    // corridor: zone tags, label, scale bar and north arrow
+    var ct = el("text", { x: 300, y: 304, "text-anchor": "middle", "font-family": font, "font-size": 10, fill: "#8a919b", "letter-spacing": "2" }, svg);
+    ct.textContent = "CORRIDOR";
+    var tags = { A: [28, 284], B: [408, 284], C: [28, 302], D: [408, 302] };
     Object.keys(tags).forEach(function (k) {
-      var on = !activeZone || activeZone === k;
-      var g = el("g", {}, svg);
-      el("rect", { x: tags[k][0], y: tags[k][1] - 13, width: 62, height: 20, rx: 4, fill: on ? ZONES[k].stroke : "#c9cdd3" }, g);
-      var t = el("text", { x: tags[k][0] + 31, y: tags[k][1] + 2, "text-anchor": "middle", "font-family": font, "font-size": 12, "font-weight": 700, fill: "#ffffff" }, g);
-      t.textContent = ZONES[k].name.toUpperCase();
+      var on = isOn(k);
+      el("rect", { x: tags[k][0], y: tags[k][1], width: 52, height: 14, rx: 3, fill: on ? ZONES[k].stroke : "#d0d3d8" }, svg);
+      var t = el("text", { x: tags[k][0] + 26, y: tags[k][1] + 10.5, "text-anchor": "middle", "font-family": font, "font-size": 9.5, "font-weight": 700, fill: "#ffffff", "letter-spacing": "0.5" }, svg);
+      t.textContent = ZONES[k].name.toUpperCase() + (k === "A" || k === "B" ? " ↑" : " ↓");
     });
-
-    el("rect", { x: 20, y: 20, width: 960, height: 560, fill: "none", stroke: "#1b1f24", "stroke-width": 4 }, svg);
+    var sb = el("g", { "font-family": font, "font-size": 9, fill: "#5b626c" }, svg);
+    el("rect", { x: 770, y: 296, width: 50, height: 5, fill: "#5b626c" }, sb);
+    el("rect", { x: 820, y: 296, width: 50, height: 5, fill: "#ffffff", stroke: "#5b626c", "stroke-width": 1 }, sb);
+    [[770, "0"], [820, "5"], [870, "10 FT"]].forEach(function (s) {
+      var t = el("text", { x: s[0], y: 292, "text-anchor": "middle" }, sb); t.textContent = s[1];
+    });
+    var na = el("g", { transform: "translate(940 300)" }, svg);
+    el("circle", { cx: 0, cy: 0, r: 13, fill: "#ffffff", stroke: "#5b626c", "stroke-width": 1 }, na);
+    el("path", { d: "M0 -10 L5 6 L0 2 L-5 6 Z", fill: "#2b3038" }, na);
+    var nt = el("text", { x: 22, y: 4, "font-family": font, "font-size": 10, "font-weight": 700, fill: "#5b626c" }, na);
+    nt.textContent = "N";
 
     // pins: resolved first so open ones sit on top
     var pins = state.issues.slice().sort(function (a, b) { return (a.status === "resolved" ? 0 : 1) - (b.status === "resolved" ? 0 : 1); });
@@ -778,9 +981,14 @@
     if (!desc) { $("f-desc").focus(); toast("Add a short description first."); return; }
     var roomId = $("f-room").value, room = roomById(roomId), x = pending.x, y = pending.y;
     if (x == null || roomAt(x, y) !== room) {
+      // place beside the room label, alternating right and left, so the pin never covers the name
       var count = state.issues.filter(function (i) { return i.room === roomId; }).length;
-      x = Math.round(room.x + room.w / 2 + ((count % 3) - 1) * 30);
-      y = Math.round(room.y + room.h / 2 + 34 + Math.floor(count / 3) * 30);
+      var lx = room.lx != null ? room.lx : room.x + room.w / 2, ly = room.ly != null ? room.ly : room.y + room.h / 2;
+      var half = room.name.length * 3.8 + 22;
+      x = lx + (count % 2 === 0 ? half : -half);
+      y = ly - 4 + Math.floor(count / 2) * 30;
+      x = Math.round(Math.max(room.x + 16, Math.min(room.x + room.w - 16, x)));
+      y = Math.round(Math.max(room.y + 16, Math.min(room.y + room.h - 16, y)));
     }
     var prio = "Medium";
     Array.prototype.forEach.call(document.getElementsByName("prio"), function (r) { if (r.checked) prio = r.value; });
