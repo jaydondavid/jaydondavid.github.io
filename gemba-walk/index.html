@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GEMBA Walk Inspector | Jaydon David</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230f5e5a%22/%3E%3C/svg%3E">
-<meta name="description" content="A daily GEMBA walk tool for office operations: zone checklists by day, issues pinned on the floor plan, Excel and PNG reports. Demo with a sample office.">
+<meta name="description" content="A GEMBA walk tool for office operations: one short checklist, issues pinned on the floor plan, and a report ready to send in one click. Demo with a sample office.">
 <style>
   :root {
     --ink: #1d1d1f;
@@ -19,15 +19,11 @@
     --accent-hover: #0077ed;
     --link: #0066cc;
     --pass: #1d7d3a;
-    --pass-soft: #e3f4e7;
     --issue: #c41e1e;
-    --issue-soft: #fde8e8;
-    --na-soft: #ececf0;
     --high: #b42318;
     --med: #b54708;
     --low: #4a525c;
     --r-lg: 22px;
-    --r-md: 14px;
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
     --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
   }
@@ -54,7 +50,6 @@
   .bar-in { max-width: 1240px; margin: 0 auto; height: 52px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .bar .home { color: var(--ink); font-weight: 600; font-size: 15px; }
   .bar .title { font-size: 15px; font-weight: 600; }
-  .bar .actions { display: flex; gap: 8px; }
 
   .wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px 40px; }
 
@@ -66,23 +61,12 @@
   .intro p { margin: 0 auto; max-width: 40em; font-size: clamp(18px, 2vw, 21px); line-height: 1.4; color: var(--ink-3); }
   .intro .note { margin-top: 14px; font-size: 14px; letter-spacing: -0.01em; }
 
-  /* day picker: segmented control */
-  .days {
-    display: flex; gap: 4px; padding: 4px; margin: 0 auto 24px; width: fit-content; max-width: 100%;
-    background: #e3e3e8; border-radius: 14px; overflow-x: auto;
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); grid-template-rows: auto 1fr;
+    grid-template-areas: "map list" "report list"; gap: 20px; align-items: start;
   }
-  .day {
-    flex: 0 0 auto; min-width: 132px; text-align: center; padding: 9px 14px;
-    border: 0; border-radius: 10px; background: transparent; color: var(--ink-2);
-  }
-  .day .d { display: block; font-weight: 600; font-size: 15px; }
-  .day .z { display: block; font-size: 12.5px; color: var(--ink-3); }
-  .day .p { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .day:hover { background: rgba(255, 255, 255, .5); }
-  .day[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 3px 10px rgba(0,0,0,.06); }
-
-  .layout { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
-  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .a-map { grid-area: map; } .a-list { grid-area: list; } .a-report { grid-area: report; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "map" "list" "report"; } }
 
   .panel { background: var(--card); border-radius: var(--r-lg); overflow: hidden; }
   .panel-head {
@@ -141,6 +125,23 @@
   .item-extra input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,113,227,.2); }
   .linked { font-size: 13px; color: var(--issue); font-weight: 600; }
 
+  /* report */
+  .report-body { display: grid; gap: 20px; padding: 4px 22px 22px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: var(--paper); border-radius: 16px; padding: 16px 16px 14px; }
+  .stat b { display: block; font-family: var(--font-display); font-size: 34px; line-height: 1.05; letter-spacing: -0.03em; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 4px; font-size: 13px; color: var(--ink-3); letter-spacing: -0.01em; }
+  .stat.high b { color: var(--high); }
+  .owners h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--ink-3); letter-spacing: -0.01em; }
+  .owners ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
+  .owners li { display: grid; grid-template-columns: 110px 1fr 22px; gap: 10px; align-items: center; font-size: 14px; }
+  .owners .track { height: 8px; background: var(--hair); border-radius: 99px; overflow: hidden; }
+  .owners .track i { display: block; height: 100%; background: var(--ink-2); border-radius: 99px; }
+  .owners .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .owners .none { color: var(--ink-3); font-size: 14px; }
+
+  /* issues */
   .issues { margin-top: 20px; }
   table.issue-table { width: 100%; border-collapse: collapse; font-size: 15px; }
   .issue-table th, .issue-table td { text-align: left; padding: 12px 14px; border-top: 1px solid var(--hair); vertical-align: top; }
@@ -177,8 +178,7 @@
     .item-row { flex-direction: column; align-items: flex-start; }
     .map-wrap { overflow-x: auto; }
     #plan { min-width: 760px; }
-    .days { width: 100%; }
-    .day { min-width: 112px; }
+    .report .panel-head .actions { width: 100%; }
     .issue-table thead { display: none; }
     .issue-table, .issue-table tbody { display: block; }
     .issue-table tr {
@@ -237,23 +237,21 @@
     <a class="home" href="../">Jaydon David</a>
     <span class="title">GEMBA Walk Inspector</span>
     <div class="actions">
-      <button class="btn" id="btn-png" type="button">Floor plan<span class="sm-hide">&nbsp;PNG</span></button>
-      <button class="btn primary" id="btn-xlsx" type="button">Excel<span class="sm-hide">&nbsp;report</span></button>
+      <button class="btn" type="button" data-export="png">Floor plan<span class="sm-hide">&nbsp;PNG</span></button>
+      <button class="btn primary" type="button" data-export="xlsx">Excel<span class="sm-hide">&nbsp;report</span></button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="intro">
-    <h1>Walk one zone a day.<br>See every issue on the map.</h1>
-    <p>Each weekday covers one part of the office, so the whole floor gets checked every week. Issues are pinned to the exact spot and roll into one report for vendors and leadership.</p>
+    <h1>Log it on the walk.<br>Report it in one click.</h1>
+    <p>One short checklist for the whole office. Pin each issue to the exact spot on the floor plan, and the report builds itself for vendors and leadership.</p>
     <p class="note">Demo with a sample office. Your entries are saved only in this browser.</p>
   </section>
 
-  <nav class="days" id="days" aria-label="Walk day"></nav>
-
   <div class="layout">
-    <section class="panel" aria-labelledby="map-title">
+    <section class="panel a-map" aria-labelledby="map-title">
       <div class="panel-head">
         <div>
           <h2 id="map-title">Sample Office, Level 1</h2>
@@ -262,7 +260,7 @@
       </div>
       <div class="map-wrap">
         <svg id="plan" viewBox="0 0 1000 600" role="img" aria-labelledby="plan-desc">
-          <desc id="plan-desc">Floor plan of a sample office with rooms grouped into four walk zones. Tap anywhere to log an issue at that spot.</desc>
+          <desc id="plan-desc">Floor plan of a sample office. Tap anywhere to log an issue at that spot.</desc>
         </svg>
       </div>
       <div class="map-foot">
@@ -276,7 +274,7 @@
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="list-title">
+    <section class="panel a-list" aria-labelledby="list-title">
       <div class="panel-head">
         <div>
           <h2 id="list-title">Checklist</h2>
@@ -289,7 +287,33 @@
       </div>
       <ul class="checklist" id="checklist"></ul>
     </section>
+    <section class="panel report a-report" aria-labelledby="report-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="report-title">Walk report</h2>
+          <div class="sub">Ready to send. It updates as you log.</div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="btn-copy">Copy summary</button>
+          <button class="btn" type="button" data-export="png">Floor plan PNG</button>
+          <button class="btn primary" type="button" data-export="xlsx">Excel report</button>
+        </div>
+      </div>
+      <div class="report-body">
+        <div class="stats">
+          <div class="stat"><b id="st-open"></b><span>Open issues</span></div>
+          <div class="stat high"><b id="st-high"></b><span>High priority</span></div>
+          <div class="stat"><b id="st-resolved"></b><span>Resolved</span></div>
+          <div class="stat"><b id="st-checks"></b><span>Checks done</span></div>
+        </div>
+        <div class="owners">
+          <h3>Open issues by owner</h3>
+          <ul id="owner-list"></ul>
+        </div>
+      </div>
+    </section>
   </div>
+
 
   <section class="panel issues" aria-labelledby="issues-title">
     <div class="panel-head">
@@ -333,14 +357,7 @@
       </div>
     </fieldset>
     <label>Owner
-      <select id="f-owner">
-        <option>Facilities</option>
-        <option>Cleaning</option>
-        <option>IT / AV</option>
-        <option>Food service</option>
-        <option>Security</option>
-        <option>Workplace team</option>
-      </select>
+      <select id="f-owner"></select>
     </label>
     <p class="dlg-note" id="dlg-note"></p>
     <div class="dlg-actions">
@@ -358,104 +375,72 @@
   "use strict";
 
   /* ---------- Sample office ---------- */
-  var ZONES = {
-    A: { name: "Zone A", label: "Arrival & meeting", fill: "#e2eaf3", stroke: "#5b7896" },
-    B: { name: "Zone B", label: "North workspace", fill: "#e5eedf", stroke: "#5e7f4c" },
-    C: { name: "Zone C", label: "Pantry & wellness", fill: "#f6ead9", stroke: "#a0733a" },
-    D: { name: "Zone D", label: "South workspace & support", fill: "#eee4f0", stroke: "#7d5c87" }
-  };
-
   var ROOMS = [
-    { id: "reception", name: "Reception", zone: "A", x: 20, y: 20, w: 180, h: 130, lx: 70, ly: 118 },
-    { id: "lounge", name: "Lobby Lounge", zone: "A", x: 20, y: 150, w: 180, h: 130, lx: 105, ly: 258 },
-    { id: "board", name: "Boardroom", zone: "A", x: 200, y: 20, w: 200, h: 140, lx: 300, ly: 141 },
-    { id: "mr1", name: "Meeting Room 1", zone: "A", x: 200, y: 160, w: 200, h: 120, lx: 300, ly: 263 },
-    { id: "north", name: "Open Workspace North", zone: "B", x: 400, y: 20, w: 360, h: 260, lx: 580, ly: 142 },
-    { id: "focus1", name: "Focus Room 1", zone: "B", x: 760, y: 20, w: 110, h: 120, lx: 815, ly: 104 },
-    { id: "focus2", name: "Focus Room 2", zone: "B", x: 870, y: 20, w: 110, h: 120, lx: 925, ly: 104 },
-    { id: "booths", name: "Phone Booths", zone: "B", x: 760, y: 140, w: 220, h: 140, lx: 870, ly: 256 },
-    { id: "pantry", name: "Pantry", zone: "C", x: 20, y: 320, w: 200, h: 130, lx: 60, ly: 424 },
-    { id: "cafe", name: "Café Seating", zone: "C", x: 20, y: 450, w: 200, h: 130, lx: 109, ly: 522 },
-    { id: "mr2", name: "Meeting Room 2", zone: "C", x: 220, y: 320, w: 180, h: 130, lx: 310, ly: 428 },
-    { id: "wellness", name: "Wellness Room", zone: "C", x: 220, y: 450, w: 180, h: 130, lx: 290, ly: 500 },
-    { id: "south", name: "Open Workspace South", zone: "D", x: 400, y: 320, w: 360, h: 260, lx: 580, ly: 452 },
-    { id: "print", name: "Print & Copy", zone: "D", x: 760, y: 320, w: 220, h: 90, lx: 860, ly: 388 },
-    { id: "storage", name: "Storage", zone: "D", x: 760, y: 410, w: 110, h: 170, lx: 815, ly: 500 },
-    { id: "itcloset", name: "IT Closet", zone: "D", x: 870, y: 410, w: 110, h: 170, lx: 925, ly: 440 }
+    { id: "reception", name: "Reception", x: 20, y: 20, w: 180, h: 130, lx: 70, ly: 118 },
+    { id: "lounge", name: "Lobby Lounge", x: 20, y: 150, w: 180, h: 130, lx: 105, ly: 258 },
+    { id: "board", name: "Boardroom", x: 200, y: 20, w: 200, h: 140, lx: 300, ly: 141 },
+    { id: "mr1", name: "Meeting Room 1", x: 200, y: 160, w: 200, h: 120, lx: 300, ly: 263 },
+    { id: "north", name: "Open Workspace North", x: 400, y: 20, w: 360, h: 260, lx: 580, ly: 142 },
+    { id: "focus1", name: "Focus Room 1", x: 760, y: 20, w: 110, h: 120, lx: 815, ly: 104 },
+    { id: "focus2", name: "Focus Room 2", x: 870, y: 20, w: 110, h: 120, lx: 925, ly: 104 },
+    { id: "booths", name: "Phone Booths", x: 760, y: 140, w: 220, h: 140, lx: 870, ly: 256 },
+    { id: "pantry", name: "Pantry", x: 20, y: 320, w: 200, h: 130, lx: 60, ly: 424 },
+    { id: "cafe", name: "Café Seating", x: 20, y: 450, w: 200, h: 130, lx: 109, ly: 522 },
+    { id: "mr2", name: "Meeting Room 2", x: 220, y: 320, w: 180, h: 130, lx: 310, ly: 428 },
+    { id: "wellness", name: "Wellness Room", x: 220, y: 450, w: 180, h: 130, lx: 290, ly: 500 },
+    { id: "south", name: "Open Workspace South", x: 400, y: 320, w: 360, h: 260, lx: 580, ly: 452 },
+    { id: "print", name: "Print & Copy", x: 760, y: 320, w: 220, h: 90, lx: 860, ly: 388 },
+    { id: "storage", name: "Storage", x: 760, y: 410, w: 110, h: 170, lx: 815, ly: 500 },
+    { id: "itcloset", name: "IT Closet", x: 870, y: 410, w: 110, h: 170, lx: 925, ly: 440 }
   ];
-  var CORRIDOR = { id: "corridor", name: "Corridor", zone: null, x: 20, y: 280, w: 960, h: 40 };
+  var CORRIDOR = { id: "corridor", name: "Corridor", x: 20, y: 280, w: 960, h: 40, lx: 300, ly: 300 };
 
-  var DAYS = [
-    { id: "mon", label: "Monday", zone: "A" },
-    { id: "tue", label: "Tuesday", zone: "B" },
-    { id: "wed", label: "Wednesday", zone: "C" },
-    { id: "thu", label: "Thursday", zone: "D" },
-    { id: "fri", label: "Friday", zone: null }
-  ];
+  var CHECKS = [
+    ["Front of house", "Reception tidy, visitor log and badges ready"],
+    ["Meeting rooms", "Rooms reset: chairs tucked, whiteboards clean, remotes present"],
+    ["Technology", "Meeting room screens and video calls tested"],
+    ["Workspace", "Desks clear of items left overnight"],
+    ["Workspace", "Cable management tidy under desks"],
+    ["Food & beverage", "Pantry stocked to par levels"],
+    ["Food & beverage", "Coffee machine clean and working"],
+    ["Supplies", "Printer paper and toner stocked"],
+    ["Technology", "IT closet locked, temperature normal"],
+    ["Building", "All lights working, no flicker"],
+    ["Safety", "Exit routes clear and exit signs lit"],
+    ["Safety", "Fire extinguishers visible with current inspection tag"]
+  ].map(function (c, i) { return { id: "c" + i, cat: c[0], text: c[1] }; });
 
-  var CHECKS = {
-    mon: [
-      ["Front of house", "Reception desk tidy, visitor log and badges ready"],
-      ["Front of house", "Lobby seating clean and arranged"],
-      ["Meeting rooms", "Boardroom reset: chairs tucked, whiteboard clean, remotes present"],
-      ["Technology", "Boardroom and Meeting Room 1 screens and video calls tested"],
-      ["Wayfinding", "Room signs and directional signage correct"],
-      ["Building", "All lights working, no flicker"],
-      ["Safety", "Exit route clear and exit sign lit"]
-    ],
-    tue: [
-      ["Workspace", "Desks clear of items left overnight"],
-      ["Workspace", "Cable management tidy under desks"],
-      ["Technology", "Monitors and docks working (spot check 5 desks)"],
-      ["Meeting rooms", "Focus rooms clean and reset"],
-      ["Building", "Phone booth fans and lights working"],
-      ["Workspace", "Plants healthy and watered"],
-      ["Safety", "Walkways clear, no trip hazards"]
-    ],
-    wed: [
-      ["Food & beverage", "Pantry stocked to par levels"],
-      ["Food & beverage", "Coffee machine clean and working"],
-      ["Food & beverage", "Fridge clean, expired items removed"],
-      ["Cleanliness", "Café tables and chairs clean"],
-      ["Meeting rooms", "Meeting Room 2 reset"],
-      ["Wellness", "Wellness room clean and supplies stocked"],
-      ["Safety", "Floors dry, no spills or slip hazards"]
-    ],
-    thu: [
-      ["Workspace", "Open workspace desks clear"],
-      ["Supplies", "Printer paper and toner stocked"],
-      ["Workspace", "Print area tidy, no abandoned documents"],
-      ["Storage", "Storage organized, shelves not blocked"],
-      ["Technology", "IT closet locked, temperature normal"],
-      ["Safety", "Fire extinguisher visible with current inspection tag"],
-      ["Safety", "Exit route clear and exit sign lit"]
-    ],
-    fri: [
-      ["Close-out", "Review every open issue from this week"],
-      ["Close-out", "Vendor follow-ups scheduled for open items"],
-      ["Close-out", "Spot check one room in each zone"],
-      ["Close-out", "Weekly report exported and shared"]
-    ]
-  };
+  var OWNERS = ["Facilities", "Cleaning", "IT / AV", "Food service", "Security", "Workplace team"];
+
+  /* ---------- Dates ---------- */
+  function iso(d) {
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return iso(d); }
+  function parseIso(s) { var a = String(s).split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  function shortDate(s) { return parseIso(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+  function longDate(s) { return parseIso(s).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }); }
 
   /* ---------- State ---------- */
-  var KEY = "gemba-walk-demo-v1";
+  var KEY = "gemba-walk-demo-v2";
 
   function sampleState() {
     return {
+      walkDate: daysAgo(0),
       results: {
-        mon: {
-          "mon-0": { s: "pass" }, "mon-1": { s: "pass" },
-          "mon-2": { s: "issue", n: "Two chairs missing" },
-          "mon-3": { s: "pass" }, "mon-4": { s: "pass" }
-        },
-        tue: { "tue-0": { s: "pass" }, "tue-1": { s: "issue", n: "Loose cables at desks N-14 to N-16" } }
+        c0: { s: "pass" },
+        c1: { s: "issue", n: "Two chairs missing in the boardroom" },
+        c2: { s: "pass" }, c3: { s: "pass" },
+        c4: { s: "issue", n: "Loose cables at desks N-14 to N-16" },
+        c5: { s: "pass" }, c6: { s: "pass" },
+        c8: { s: "issue", n: "Door left unlocked" }
       },
       issues: [
-        { id: 1, x: 376, y: 138, room: "board", item: "mon-2", desc: "Two boardroom chairs missing, likely moved to Meeting Room 2", prio: "Medium", owner: "Facilities", status: "open", day: "mon" },
-        { id: 2, x: 470, y: 136, room: "north", item: "tue-1", desc: "Loose cables under desks N-14 to N-16", prio: "Low", owner: "IT / AV", status: "open", day: "tue" },
-        { id: 3, x: 205, y: 398, room: "pantry", item: "wed-1", desc: "Coffee machine showing descale warning", prio: "Medium", owner: "Food service", status: "resolved", day: "wed" },
-        { id: 4, x: 925, y: 545, room: "itcloset", item: "thu-4", desc: "IT closet door left unlocked", prio: "High", owner: "Security", status: "open", day: "thu" }
+        { id: 1, x: 376, y: 138, room: "board", item: "c1", desc: "Two boardroom chairs missing, likely moved to Meeting Room 2", prio: "Medium", owner: "Facilities", status: "open", logged: daysAgo(2) },
+        { id: 2, x: 470, y: 136, room: "north", item: "c4", desc: "Loose cables under desks N-14 to N-16", prio: "Low", owner: "IT / AV", status: "open", logged: daysAgo(1) },
+        { id: 3, x: 205, y: 398, room: "pantry", item: "c6", desc: "Coffee machine showing descale warning", prio: "Medium", owner: "Food service", status: "resolved", logged: daysAgo(3) },
+        { id: 4, x: 925, y: 545, room: "itcloset", item: "c8", desc: "IT closet door left unlocked", prio: "High", owner: "Security", status: "open", logged: daysAgo(0) }
       ],
       nextId: 5
     };
@@ -469,8 +454,6 @@
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: keep working in memory */ }
   }
 
-  var todayIdx = (function () { var d = new Date().getDay(); return d >= 1 && d <= 5 ? d - 1 : 0; })();
-  var currentDay = DAYS[todayIdx].id;
   var filter = "open";
 
   /* ---------- Helpers ---------- */
@@ -488,7 +471,6 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function dayById(id) { return DAYS.filter(function (d) { return d.id === id; })[0]; }
   function roomById(id) { return id === "corridor" ? CORRIDOR : ROOMS.filter(function (r) { return r.id === id; })[0]; }
   function roomAt(x, y) {
     for (var i = 0; i < ROOMS.length; i++) {
@@ -498,151 +480,142 @@
     if (x >= CORRIDOR.x && x <= CORRIDOR.x + CORRIDOR.w && y >= CORRIDOR.y && y <= CORRIDOR.y + CORRIDOR.h) return CORRIDOR;
     return null;
   }
-  function checksFor(day) {
-    return (CHECKS[day] || []).map(function (c, i) { return { id: day + "-" + i, cat: c[0], text: c[1] }; });
-  }
-  function itemById(id) {
-    if (!id) return null;
-    var day = id.split("-")[0];
-    return checksFor(day).filter(function (c) { return c.id === id; })[0] || null;
-  }
+  function itemById(id) { return CHECKS.filter(function (c) { return c.id === id; })[0] || null; }
   function prioColor(p, resolved) {
     if (resolved) return "#b9bec6";
     return p === "High" ? "#b42318" : p === "Medium" ? "#b54708" : "#4a525c";
   }
-  function dayProgress(day) {
-    var items = checksFor(day), res = state.results[day] || {}, done = 0, issues = 0;
-    items.forEach(function (c) { if (res[c.id] && res[c.id].s) { done++; if (res[c.id].s === "issue") issues++; } });
-    return { done: done, total: items.length, issues: issues };
+  var RANK = { High: 0, Medium: 1, Low: 2 };
+  function openIssues() { return state.issues.filter(function (i) { return i.status !== "resolved"; }); }
+  function progress() {
+    var done = 0, issues = 0;
+    CHECKS.forEach(function (c) { var r = state.results[c.id]; if (r && r.s) { done++; if (r.s === "issue") issues++; } });
+    return { done: done, total: CHECKS.length, issues: issues };
   }
+  function linkedIssues(itemId) { return state.issues.filter(function (i) { return i.item === itemId; }); }
   var toastTimer;
   function toast(msg) {
     var t = $("toast"); t.textContent = msg; t.hidden = false;
     clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 3200);
   }
+  function refocus(sel) { if (!sel) return; var e = document.querySelector(sel); if (e) e.focus(); }
 
   /* ---------- Floor plan ---------- */
   function drawPlan(svg, opts) {
     opts = opts || {};
-    var activeZone = opts.activeZone; // null = all zones (Friday)
     var font = "Segoe UI, Helvetica, Arial, sans-serif";
-    var WALL = "#2b3038", FLOOR = "#fcfbf8", FURN = "#8d949e", FURN_OFF = "#c3c7cd";
-    function isOn(zone) { return !activeZone || activeZone === zone; }
+    var WALL = "#2b3038", FLOOR = "#fcfbf8", ROOM = "#f7f6f2", FURN = "#8d949e";
     function A(o, extra) { for (var k in extra) o[k] = extra[k]; return o; }
 
     // ---------- base ----------
     el("rect", { x: 0, y: 0, width: 1000, height: 600, fill: "#ffffff" }, svg);
     el("rect", { x: 20, y: 20, width: 960, height: 560, fill: FLOOR }, svg);
     el("rect", { x: CORRIDOR.x, y: CORRIDOR.y, width: CORRIDOR.w, height: CORRIDOR.h, fill: "#f2f0eb" }, svg);
-
-    // zone tint per room
-    ROOMS.forEach(function (r) {
-      el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, fill: isOn(r.zone) ? ZONES[r.zone].fill : FLOOR }, svg);
-    });
+    ROOMS.forEach(function (r) { el("rect", { x: r.x, y: r.y, width: r.w, height: r.h, fill: ROOM }, svg); });
 
     // ---------- furniture ----------
-    var fg = el("g", { fill: "#ffffff", "stroke-width": 1, "stroke-linejoin": "round" }, svg);
-    function F(zone) { return { stroke: isOn(zone) ? FURN : FURN_OFF }; }
-    function rect(z, x, y, w, h, rx, extra) { return el("rect", A(A({ x: x, y: y, width: w, height: h, rx: rx || 0 }, F(z)), extra || {}), fg); }
-    function circ(z, cx, cy, r, extra) { return el("circle", A(A({ cx: cx, cy: cy, r: r }, F(z)), extra || {}), fg); }
-    function line(z, x1, y1, x2, y2) { return el("line", A({ x1: x1, y1: y1, x2: x2, y2: y2, fill: "none" }, F(z)), fg); }
-    function path(z, d, extra) { return el("path", A(A({ d: d }, F(z)), extra || {}), fg); }
+    var fg = el("g", { fill: "#ffffff", stroke: FURN, "stroke-width": 1, "stroke-linejoin": "round" }, svg);
+    function rect(x, y, w, h, rx, extra) { return el("rect", A({ x: x, y: y, width: w, height: h, rx: rx || 0 }, extra || {}), fg); }
+    function circ(cx, cy, r, extra) { return el("circle", A({ cx: cx, cy: cy, r: r }, extra || {}), fg); }
+    function line(x1, y1, x2, y2) { return el("line", { x1: x1, y1: y1, x2: x2, y2: y2, fill: "none" }, fg); }
+    function path(d, extra) { return el("path", A({ d: d }, extra || {}), fg); }
     // chair facing a direction: "up" means the person faces up (back of chair at bottom)
-    function chair(z, cx, cy, dir) {
+    function chair(cx, cy, dir) {
       var g = el("g", { transform: "translate(" + cx + " " + cy + ") rotate(" + ({ up: 0, right: 90, down: 180, left: 270 }[dir] || 0) + ")" }, fg);
-      el("rect", A({ x: -6, y: -5, width: 12, height: 10, rx: 3, fill: "#ffffff" }, F(z)), g);
-      el("line", A({ x1: -6, y1: 6.5, x2: 6, y2: 6.5 }, F(z)), g);
+      el("rect", { x: -6, y: -5, width: 12, height: 10, rx: 3, fill: "#ffffff" }, g);
+      el("line", { x1: -6, y1: 6.5, x2: 6, y2: 6.5 }, g);
     }
-    function meetingTable(z, x, y, w, h, perSide, ends) {
-      rect(z, x, y, w, h, Math.min(h / 2, 14));
+    function meetingTable(x, y, w, h, perSide, ends) {
+      rect(x, y, w, h, Math.min(h / 2, 14));
       for (var i = 0; i < perSide; i++) {
         var cx = x + w * (i + 0.5) / perSide;
-        chair(z, cx, y - 9, "down");
-        chair(z, cx, y + h + 9, "up");
+        chair(cx, y - 9, "down");
+        chair(cx, y + h + 9, "up");
       }
-      if (ends) { chair(z, x - 10, y + h / 2, "right"); chair(z, x + w + 10, y + h / 2, "left"); }
+      if (ends) { chair(x - 10, y + h / 2, "right"); chair(x + w + 10, y + h / 2, "left"); }
     }
     // bench of desks: cols wide, 2 deep (back to back), chairs on both long sides
-    function desks(z, x, y, cols) {
+    function desks(x, y, cols) {
       var dw = 38, dh = 22;
       for (var c = 0; c < cols; c++) {
         for (var r = 0; r < 2; r++) {
           var dx = x + c * dw, dy = y + r * dh;
-          rect(z, dx, dy, dw, dh, 1);
-          line(z, dx + 9, r ? dy + 4 : dy + dh - 4, dx + dw - 9, r ? dy + 4 : dy + dh - 4); // monitor
-          chair(z, dx + dw / 2, r ? dy + dh + 9 : dy - 9, r ? "up" : "down");
+          rect(dx, dy, dw, dh, 1);
+          line(dx + 9, r ? dy + 4 : dy + dh - 4, dx + dw - 9, r ? dy + 4 : dy + dh - 4); // monitor
+          chair(dx + dw / 2, r ? dy + dh + 9 : dy - 9, r ? "up" : "down");
         }
       }
     }
-    function plant(z, cx, cy) { circ(z, cx, cy, 7); circ(z, cx, cy, 3); }
-    function sofa(z, x, y, w, h, back) {
-      rect(z, x, y, w, h, 4);
-      if (back === "top") rect(z, x + 3, y + 3, w - 6, 6, 2);
-      if (back === "bottom") rect(z, x + 3, y + h - 9, w - 6, 6, 2);
-      if (back === "left") rect(z, x + 3, y + 3, 6, h - 6, 2);
-      if (back === "right") rect(z, x + w - 9, y + 3, 6, h - 6, 2);
+    function plant(cx, cy) { circ(cx, cy, 7); circ(cx, cy, 3); }
+    function sofa(x, y, w, h, back) {
+      rect(x, y, w, h, 4);
+      if (back === "top") rect(x + 3, y + 3, w - 6, 6, 2);
+      if (back === "bottom") rect(x + 3, y + h - 9, w - 6, 6, 2);
+      if (back === "left") rect(x + 3, y + 3, 6, h - 6, 2);
+      if (back === "right") rect(x + w - 9, y + 3, 6, h - 6, 2);
     }
 
-    // Zone A
-    path("A", "M118 34 h70 v62 h-14 v-48 h-56 z");            // L-shaped reception desk
-    chair("A", 160, 70, "left");
-    plant("A", 40, 40); plant("A", 40, 132);
-    sofa("A", 34, 168, 26, 76, "left");
-    sofa("A", 70, 168, 76, 24, "top");
-    rect("A", 80, 205, 56, 32, 3);                            // coffee table
-    circ("A", 170, 214, 12); circ("A", 170, 250, 12);         // armchairs
-    meetingTable("A", 240, 60, 120, 44, 5, true);
-    line("A", 395, 55, 395, 125);                             // wall screen
-    meetingTable("A", 246, 196, 108, 36, 4, false);
-    line("A", 395, 190, 395, 250);
+    // Arrival and meeting rooms
+    path("M118 34 h70 v62 h-14 v-48 h-56 z");            // L-shaped reception desk
+    chair(160, 70, "left");
+    plant(40, 40); plant(40, 132);
+    sofa(34, 168, 26, 76, "left");
+    sofa(70, 168, 76, 24, "top");
+    rect(80, 205, 56, 32, 3);                            // coffee table
+    circ(170, 214, 12); circ(170, 250, 12);         // armchairs
+    meetingTable(240, 60, 120, 44, 5, true);
+    line(395, 55, 395, 125);                             // wall screen
+    meetingTable(246, 196, 108, 36, 4, false);
+    line(395, 190, 395, 250);
 
-    // Zone B
-    desks("B", 430, 52, 3); desks("B", 600, 52, 3);
-    desks("B", 430, 172, 3); desks("B", 600, 172, 3);
-    plant("B", 580, 40); plant("B", 580, 260); plant("B", 742, 150);
-    rect("B", 792, 44, 46, 30, 3); chair("B", 815, 86, "up");                 // focus 1
-    rect("B", 902, 44, 46, 30, 3); chair("B", 925, 86, "up");                 // focus 2
+    // North workspace, focus rooms, phone booths
+    desks(430, 52, 3); desks(600, 52, 3);
+    desks(430, 172, 3); desks(600, 172, 3);
+    plant(580, 40); plant(580, 260); plant(742, 150);
+    rect(792, 44, 46, 30, 3); chair(815, 86, "up");                 // focus 1
+    rect(902, 44, 46, 30, 3); chair(925, 86, "up");                 // focus 2
     [778, 830, 882, 934].forEach(function (x) {                                // phone pods
-      rect("B", x, 176, 40, 44, 6);
-      rect("B", x + 6, 182, 28, 10, 2);
-      chair("B", x + 20, 206, "up");
+      rect(x, 176, 40, 44, 6);
+      rect(x + 6, 182, 28, 10, 2);
+      chair(x + 20, 206, "up");
     });
 
-    // Zone C
-    rect("C", 28, 326, 186, 22, 1);                           // counter
-    rect("C", 120, 330, 30, 14, 3); circ("C", 135, 337, 3);   // sink
-    rect("C", 28, 356, 30, 40, 1); line("C", 28, 374, 58, 374); // fridge
-    rect("C", 176, 330, 18, 14, 2);                           // coffee machine
-    rect("C", 84, 380, 104, 30, 2);                           // island
-    [96, 122, 148, 174].forEach(function (x) { circ("C", x, 420, 5); });  // stools
+    // Pantry, café, meeting room 2, wellness
+    rect(28, 326, 186, 22, 1);                           // counter
+    rect(120, 330, 30, 14, 3); circ(135, 337, 3);   // sink
+    rect(28, 356, 30, 40, 1); line(28, 374, 58, 374); // fridge
+    rect(176, 330, 18, 14, 2);                           // coffee machine
+    rect(84, 380, 104, 30, 2);                           // island
+    [96, 122, 148, 174].forEach(function (x) { circ(x, 420, 5); });  // stools
     [[56, 486], [162, 486]].forEach(function (p) {
-      circ("C", p[0], p[1], 14);
-      chair("C", p[0], p[1] - 22, "down"); chair("C", p[0], p[1] + 22, "up");
-      chair("C", p[0] - 22, p[1], "right"); chair("C", p[0] + 22, p[1], "left");
+      circ(p[0], p[1], 14);
+      chair(p[0], p[1] - 22, "down"); chair(p[0], p[1] + 22, "up");
+      chair(p[0] - 22, p[1], "right"); chair(p[0] + 22, p[1], "left");
     });
-    sofa("C", 30, 556, 180, 16, "bottom");                     // banquette
-    rect("C", 38, 530, 28, 16, 2); rect("C", 152, 530, 28, 16, 2);
-    meetingTable("C", 258, 356, 104, 36, 4, false);
-    line("C", 225, 350, 225, 418);
-    sofa("C", 234, 540, 90, 28, "bottom");                    // daybed
-    circ("C", 360, 486, 12);                                  // armchair
-    rect("C", 362, 548, 30, 22, 3); circ("C", 377, 559, 4);   // sink
+    sofa(30, 556, 180, 16, "bottom");                     // banquette
+    rect(38, 530, 28, 16, 2); rect(152, 530, 28, 16, 2);
+    meetingTable(258, 356, 104, 36, 4, false);
+    line(225, 350, 225, 418);
+    sofa(234, 540, 90, 28, "bottom");                    // daybed
+    circ(360, 486, 12);                                  // armchair
+    rect(362, 548, 30, 22, 3); circ(377, 559, 4);   // sink
 
-    // Zone D
-    desks("D", 430, 360, 3); desks("D", 600, 360, 3);
-    desks("D", 430, 478, 3); desks("D", 600, 478, 3);
-    plant("D", 580, 340); plant("D", 580, 562); plant("D", 742, 450);
-    rect("D", 772, 330, 54, 32, 3); line("D", 778, 340, 820, 340);  // printers
-    rect("D", 838, 330, 54, 32, 3); line("D", 844, 340, 886, 340);
-    rect("D", 908, 330, 64, 20, 1);                                  // supply cabinet
+    // South workspace, print, storage, IT
+    desks(430, 360, 3); desks(600, 360, 3);
+    desks(430, 478, 3); desks(600, 478, 3);
+    plant(580, 340); plant(580, 562); plant(742, 450);
+    rect(772, 330, 54, 32, 3); line(778, 340, 820, 340);  // printers
+    rect(838, 330, 54, 32, 3); line(844, 340, 886, 340);
+    rect(908, 330, 64, 20, 1);                                  // supply cabinet
     [[768, 420, 22, 150], [840, 420, 22, 150]].forEach(function (s) {  // shelving
-      rect("D", s[0], s[1], s[2], s[3], 1);
-      for (var yy = s[1] + 15; yy < s[1] + s[3]; yy += 15) line("D", s[0], yy, s[0] + s[2], yy);
+      rect(s[0], s[1], s[2], s[3], 1);
+      for (var yy = s[1] + 15; yy < s[1] + s[3]; yy += 15) line(s[0], yy, s[0] + s[2], yy);
     });
     [880, 912, 944].forEach(function (x) {                            // server racks
-      rect("D", x, 470, 26, 44, 1);
-      line("D", x, 470, x + 26, 514); line("D", x + 26, 470, x, 514);
+      rect(x, 470, 26, 44, 1);
+      line(x, 470, x + 26, 514); line(x + 26, 470, x, 514);
     });
+
 
     // structural columns
     [[572, 105], [572, 215], [572, 415], [572, 525]].forEach(function (c) {
@@ -713,13 +686,11 @@
     [[40, 80], [170, 90]].forEach(function (w) { winV(980, w[0], w[1]); });
 
     // ---------- labels ----------
-    function halo(r) { return isOn(r.zone) ? ZONES[r.zone].fill : FLOOR; }
     ROOMS.forEach(function (r) {
-      var on = isOn(r.zone);
       var name = el("text", {
         x: r.lx, y: r.ly, "text-anchor": "middle", "font-family": font, "font-size": 12, "font-weight": 700,
-        "letter-spacing": "0.5", fill: on ? "#1b1f24" : "#a3a9b1",
-        stroke: halo(r), "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
+        "letter-spacing": "0.5", fill: "#1b1f24",
+        stroke: ROOM, "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
       }, svg);
       var label = r.name.toUpperCase(), extra = 0;
       if (label.length * 7.6 > r.w - 20 && label.indexOf(" ") > 0) {   // too wide: wrap the last word
@@ -727,8 +698,8 @@
         name.textContent = label.slice(0, cut);
         var l2 = el("text", {
           x: r.lx, y: r.ly + 13, "text-anchor": "middle", "font-family": font, "font-size": 12, "font-weight": 700,
-          "letter-spacing": "0.5", fill: on ? "#1b1f24" : "#a3a9b1",
-          stroke: halo(r), "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
+          "letter-spacing": "0.5", fill: "#1b1f24",
+          stroke: ROOM, "stroke-width": 4, "paint-order": "stroke", "stroke-linejoin": "round"
         }, svg);
         l2.textContent = label.slice(cut + 1);
         extra = 13;
@@ -737,21 +708,14 @@
       }
       var area = el("text", {
         x: r.lx, y: r.ly + 13 + extra, "text-anchor": "middle", "font-family": font, "font-size": 10.5,
-        fill: on ? "#5b626c" : "#b8bdc4", stroke: halo(r), "stroke-width": 4, "paint-order": "stroke"
+        fill: "#5b626c", stroke: ROOM, "stroke-width": 4, "paint-order": "stroke"
       }, svg);
       area.textContent = Math.round(r.w * r.h / 100) + " SF";
     });
 
-    // corridor: zone tags, label, scale bar and north arrow
+    // corridor: label, scale bar and north arrow
     var ct = el("text", { x: 300, y: 304, "text-anchor": "middle", "font-family": font, "font-size": 10, fill: "#8a919b", "letter-spacing": "2" }, svg);
     ct.textContent = "CORRIDOR";
-    var tags = { A: [28, 284], B: [408, 284], C: [28, 302], D: [408, 302] };
-    Object.keys(tags).forEach(function (k) {
-      var on = isOn(k);
-      el("rect", { x: tags[k][0], y: tags[k][1], width: 52, height: 14, rx: 3, fill: on ? ZONES[k].stroke : "#d0d3d8" }, svg);
-      var t = el("text", { x: tags[k][0] + 26, y: tags[k][1] + 10.5, "text-anchor": "middle", "font-family": font, "font-size": 9.5, "font-weight": 700, fill: "#ffffff", "letter-spacing": "0.5" }, svg);
-      t.textContent = ZONES[k].name.toUpperCase() + (k === "A" || k === "B" ? " ↑" : " ↓");
-    });
     var sb = el("g", { "font-family": font, "font-size": 9, fill: "#5b626c" }, svg);
     el("rect", { x: 770, y: 296, width: 50, height: 5, fill: "#5b626c" }, sb);
     el("rect", { x: 820, y: 296, width: 50, height: 5, fill: "#ffffff", stroke: "#5b626c", "stroke-width": 1 }, sb);
@@ -782,15 +746,9 @@
   function renderPlan() {
     var svg = $("plan");
     while (svg.lastChild && svg.lastChild.nodeName !== "desc") svg.removeChild(svg.lastChild);
-    var d = dayById(currentDay);
-    drawPlan(svg, { activeZone: d.zone, interactive: true });
-    $("map-sub").textContent = d.zone ? ZONES[d.zone].name + ": " + ZONES[d.zone].label : "All zones: weekly close-out";
-    // On small screens the plan scrolls sideways: bring today's zone into view
-    var wrap = svg.parentNode;
-    if (wrap.scrollWidth > wrap.clientWidth + 4) {
-      var zx = d.zone === "B" || d.zone === "D" ? 380 : 0;
-      wrap.scrollLeft = zx / 1000 * svg.getBoundingClientRect().width;
-    }
+    drawPlan(svg, { interactive: true });
+    var open = openIssues().length;
+    $("map-sub").textContent = open + (open === 1 ? " open issue" : " open issues") + " pinned on the plan";
   }
 
   function svgPoint(evt) {
@@ -812,28 +770,13 @@
     if (pin && (evt.key === "Enter" || evt.key === " ")) { evt.preventDefault(); focusIssue(+pin.getAttribute("data-id")); }
   });
 
-  /* ---------- Days ---------- */
-  function renderDays() {
-    var nav = $("days"); nav.textContent = "";
-    DAYS.forEach(function (d) {
-      var b = h("button", "day"); b.type = "button";
-      b.setAttribute("aria-pressed", d.id === currentDay ? "true" : "false");
-      b.appendChild(h("span", "d", d.label));
-      b.appendChild(h("span", "z", d.zone ? ZONES[d.zone].name : "Close-out"));
-      var pr = dayProgress(d.id);
-      b.appendChild(h("span", "p", pr.done + " of " + pr.total + " done"));
-      b.addEventListener("click", function () { currentDay = d.id; renderAll(); });
-      nav.appendChild(b);
-    });
-  }
-
   /* ---------- Checklist ---------- */
   function renderChecklist() {
-    var d = dayById(currentDay), list = $("checklist"), res = state.results[currentDay] || (state.results[currentDay] = {});
+    var list = $("checklist"), res = state.results;
     list.textContent = "";
-    $("list-sub").textContent = d.label + (d.zone ? ", " + ZONES[d.zone].name + ": " + ZONES[d.zone].label : ", weekly close-out");
+    $("list-sub").textContent = "Whole office, " + longDate(state.walkDate || iso(new Date()));
 
-    checksFor(currentDay).forEach(function (c) {
+    CHECKS.forEach(function (c) {
       var r = res[c.id] || {};
       var li = h("li");
       var row = h("div", "item-row");
@@ -844,15 +787,15 @@
 
       var seg = h("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Result for: " + c.text);
       [["pass", "Pass"], ["issue", "Issue"], ["na", "N/A"]].forEach(function (o) {
-        var b = h("button", null, o[1]); b.type = "button"; b.setAttribute("data-v", o[0]);
+        var b = h("button", null, o[1]); b.type = "button"; b.setAttribute("data-v", o[0]); b.setAttribute("data-item", c.id);
         b.setAttribute("aria-pressed", r.s === o[0] ? "true" : "false");
         b.addEventListener("click", function () {
+          var sel = '.seg button[data-item="' + c.id + '"][data-v="' + o[0] + '"]';
           var cur = res[c.id] || {};
           cur.s = cur.s === o[0] ? undefined : o[0];
           res[c.id] = cur; save(); renderAll();
-          if (cur.s === "issue" && !linkedIssues(c.id).length && d.zone) {
-            openDialog({ item: c.id, room: zoneRooms(d.zone)[0].id, fromCheck: true });
-          }
+          refocus(sel);
+          if (cur.s === "issue" && !linkedIssues(c.id).length) openDialog({ item: c.id, returnSel: sel });
         });
         seg.appendChild(b);
       });
@@ -869,9 +812,9 @@
         if (linked.length) {
           extra.appendChild(h("span", "linked", "Pinned: #" + linked.map(function (i) { return i.id; }).join(", #")));
         } else if (r.s === "issue") {
-          var pinBtn = h("button", "btn", "Pin on map"); pinBtn.type = "button";
+          var pinBtn = h("button", "btn", "Pin on map"); pinBtn.type = "button"; pinBtn.setAttribute("data-pin", c.id);
           pinBtn.addEventListener("click", function () {
-            openDialog({ item: c.id, room: d.zone ? zoneRooms(d.zone)[0].id : ROOMS[0].id, fromCheck: true });
+            openDialog({ item: c.id, returnSel: '.seg button[data-item="' + c.id + '"][data-v="issue"]' });
           });
           extra.appendChild(pinBtn);
         }
@@ -880,26 +823,84 @@
       list.appendChild(li);
     });
 
-    var pr = dayProgress(currentDay);
+    var pr = progress();
     $("prog-bar").style.width = (pr.total ? Math.round(pr.done / pr.total * 100) : 0) + "%";
     $("prog-label").textContent = pr.done + " of " + pr.total + " checks done" + (pr.issues ? ", " + pr.issues + " flagged" : "");
   }
-  function linkedIssues(itemId) { return state.issues.filter(function (i) { return i.item === itemId; }); }
-  function zoneRooms(z) { return ROOMS.filter(function (r) { return r.zone === z; }); }
+
+  /* ---------- Report ---------- */
+  function ownerCounts() {
+    var counts = {};
+    openIssues().forEach(function (i) { counts[i.owner] = (counts[i.owner] || 0) + 1; });
+    return Object.keys(counts).map(function (k) { return { owner: k, n: counts[k] }; })
+      .sort(function (a, b) { return b.n - a.n || a.owner.localeCompare(b.owner); });
+  }
+  function renderReport() {
+    var open = openIssues(), pr = progress();
+    $("st-open").textContent = open.length;
+    $("st-high").textContent = open.filter(function (i) { return i.prio === "High"; }).length;
+    $("st-resolved").textContent = state.issues.length - open.length;
+    $("st-checks").textContent = pr.done + "/" + pr.total;
+    var ul = $("owner-list"); ul.textContent = "";
+    var rows = ownerCounts(), max = rows.length ? rows[0].n : 1;
+    if (!rows.length) { ul.appendChild(h("li", "none", "Nothing open.")); return; }
+    rows.forEach(function (r) {
+      var li = h("li");
+      li.appendChild(h("span", null, r.owner));
+      var tr = h("span", "track"), bar = h("i"); bar.style.width = Math.round(r.n / max * 100) + "%"; tr.appendChild(bar);
+      li.appendChild(tr);
+      li.appendChild(h("span", "n", String(r.n)));
+      ul.appendChild(li);
+    });
+  }
+
+  function summaryText() {
+    var open = openIssues().slice().sort(function (a, b) { return RANK[a.prio] - RANK[b.prio] || a.id - b.id; });
+    var pr = progress(), high = open.filter(function (i) { return i.prio === "High"; }).length;
+    var lines = [
+      "GEMBA walk report",
+      "Sample Office, Level 1",
+      longDate(state.walkDate || iso(new Date())),
+      "",
+      "Checks: " + pr.done + " of " + pr.total + " done, " + pr.issues + " flagged",
+      "Open issues: " + open.length + (high ? " (" + high + " high priority)" : ""),
+      "Resolved: " + (state.issues.length - open.length)
+    ];
+    if (open.length) {
+      lines.push("", "Open issues:");
+      open.forEach(function (i) {
+        lines.push("#" + i.id + " " + roomById(i.room).name + ": " + i.desc + ". " + i.prio + ", " + i.owner + ".");
+      });
+    }
+    return lines.join("\n");
+  }
+  function copyText(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove(); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else { fallback(); }
+  }
+  $("btn-copy").addEventListener("click", function () {
+    copyText(summaryText(), function (ok) {
+      toast(ok ? "Summary copied. Paste it into an email." : "Couldn't copy in this browser.");
+    });
+  });
 
   /* ---------- Issues ---------- */
   function renderIssues() {
     var body = $("issues-body"); body.textContent = "";
-    var open = state.issues.filter(function (i) { return i.status !== "resolved"; }).length;
-    var high = state.issues.filter(function (i) { return i.status !== "resolved" && i.prio === "High"; }).length;
-    $("issues-sub").textContent = open + " open" + (high ? ", " + high + " high priority" : "") + ". " + state.issues.length + " logged this week.";
+    var open = openIssues().length;
+    var high = openIssues().filter(function (i) { return i.prio === "High"; }).length;
+    $("issues-sub").textContent = open + " open" + (high ? ", " + high + " high priority" : "") + ". " + state.issues.length + " logged in total.";
 
     var rows = state.issues.filter(function (i) {
       return filter === "all" || (filter === "open" ? i.status !== "resolved" : i.status === "resolved");
-    }).sort(function (a, b) {
-      var rank = { High: 0, Medium: 1, Low: 2 };
-      return rank[a.prio] - rank[b.prio] || a.id - b.id;
-    });
+    }).sort(function (a, b) { return RANK[a.prio] - RANK[b.prio] || a.id - b.id; });
 
     if (!rows.length) {
       body.appendChild(h("p", "empty", filter === "resolved" ? "Nothing resolved yet." : "No open issues. Tap the floor plan to log one."));
@@ -908,8 +909,8 @@
     var wrap = h("div"); wrap.style.overflowX = "auto";
     var t = h("table", "issue-table");
     var thead = h("thead"), trh = h("tr");
-    [["#", ""], ["Room", ""], ["Issue", ""], ["Priority", ""], ["Owner", ""], ["Logged", ""], ["", ""]].forEach(function (c) {
-      var th = h("th", c[1], c[0]); th.scope = "col"; trh.appendChild(th);
+    ["#", "Room", "Issue", "Priority", "Owner", "Logged", ""].forEach(function (c) {
+      var th = h("th", null, c); th.scope = "col"; trh.appendChild(th);
     });
     thead.appendChild(trh); t.appendChild(thead);
     var tb = h("tbody");
@@ -925,7 +926,7 @@
       tr.appendChild(tdd);
       tr.appendChild(h("td", "c-prio prio " + is.prio, is.prio));
       tr.appendChild(h("td", "c-owner", is.owner));
-      tr.appendChild(h("td", "c-day", dayById(is.day).label));
+      tr.appendChild(h("td", "c-day", is.logged ? shortDate(is.logged) : ""));
       var tda = h("td", "c-act"), ra = h("div", "row-actions");
       var tog = h("button", null, resolved ? "Reopen" : "Resolve"); tog.type = "button";
       tog.addEventListener("click", function () { is.status = resolved ? "open" : "resolved"; save(); renderAll(); toast("Issue #" + is.id + (resolved ? " reopened" : " resolved")); });
@@ -963,123 +964,117 @@
   });
 
   /* ---------- Dialog ---------- */
-  var dlg = $("dlg"), pending = null;
+  var dlg = $("dlg"), pending = null, returnSel = null;
+  (function fillOwners() {
+    var sel = $("f-owner");
+    OWNERS.forEach(function (o) { sel.appendChild(h("option", null, o)); });
+  })();
   function openDialog(o) {
-    pending = o;
+    pending = o; returnSel = o.returnSel || null;
     var roomSel = $("f-room"); roomSel.textContent = "";
+    var pick = h("option", null, "Choose a room"); pick.value = ""; roomSel.appendChild(pick);
     ROOMS.concat([CORRIDOR]).forEach(function (r) {
-      var op = h("option", null, r.name + (r.zone ? " (" + ZONES[r.zone].name + ")" : "")); op.value = r.id;
+      var op = h("option", null, r.name); op.value = r.id;
       if (r.id === o.room) op.selected = true;
       roomSel.appendChild(op);
     });
-    fillItems(o.item);
+    var itemSel = $("f-item"); itemSel.textContent = "";
+    var none = h("option", null, "None"); none.value = ""; itemSel.appendChild(none);
+    CHECKS.forEach(function (c) {
+      var op = h("option", null, c.text); op.value = c.id;
+      if (c.id === o.item) op.selected = true;
+      itemSel.appendChild(op);
+    });
     $("f-desc").value = "";
-    var res = o.item && (state.results[o.item.split("-")[0]] || {})[o.item];
+    var res = o.item && state.results[o.item];
     if (res && res.n) $("f-desc").value = res.n;
     Array.prototype.forEach.call(document.getElementsByName("prio"), function (r) { r.checked = r.value === "Medium"; });
     $("f-owner").selectedIndex = 0;
-    $("dlg-note").textContent = o.x != null ? "The pin goes where you tapped." : "The pin goes in the middle of the room you pick. You can move it by deleting and tapping the exact spot.";
+    $("dlg-note").textContent = o.x != null ? "The pin goes where you tapped." : "The pin goes in the room you pick. For an exact spot, tap the floor plan instead.";
     if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
-    setTimeout(function () { $("f-desc").focus(); }, 30);
+    setTimeout(function () { (o.room ? $("f-desc") : $("f-room")).focus(); }, 30);
   }
-  function fillItems(selected) {
-    var sel = $("f-item"); sel.textContent = "";
-    var none = h("option", null, "None"); none.value = ""; sel.appendChild(none);
-    DAYS.forEach(function (d) {
-      var g = document.createElement("optgroup"); g.label = d.label;
-      checksFor(d.id).forEach(function (c) {
-        var op = h("option", null, c.text); op.value = c.id;
-        if (c.id === selected) op.selected = true;
-        g.appendChild(op);
-      });
-      sel.appendChild(g);
-    });
-  }
-  function closeDialog() { if (dlg.open) dlg.close(); pending = null; }
+  function closeDialog() { if (dlg.open) dlg.close(); }
+  dlg.addEventListener("close", function () { pending = null; var s = returnSel; returnSel = null; refocus(s); });
   $("dlg-cancel").addEventListener("click", closeDialog);
   $("dlg-form").addEventListener("submit", function (evt) {
     evt.preventDefault();
-    var desc = $("f-desc").value.trim();
+    var desc = $("f-desc").value.trim(), roomId = $("f-room").value;
+    if (!roomId) { $("f-room").focus(); toast("Pick a room first."); return; }
     if (!desc) { $("f-desc").focus(); toast("Add a short description first."); return; }
-    var roomId = $("f-room").value, room = roomById(roomId), x = pending.x, y = pending.y;
+    var room = roomById(roomId), x = pending.x, y = pending.y;
     if (x == null || roomAt(x, y) !== room) {
       // place beside the room label, alternating right and left, so the pin never covers the name
       var count = state.issues.filter(function (i) { return i.room === roomId; }).length;
-      var lx = room.lx != null ? room.lx : room.x + room.w / 2, ly = room.ly != null ? room.ly : room.y + room.h / 2;
       var half = room.name.length * 3.8 + 22;
-      x = lx + (count % 2 === 0 ? half : -half);
-      y = ly - 4 + Math.floor(count / 2) * 30;
+      x = room.lx + (count % 2 === 0 ? half : -half);
+      y = room.ly - 4 + Math.floor(count / 2) * 30;
       x = Math.round(Math.max(room.x + 16, Math.min(room.x + room.w - 16, x)));
       y = Math.round(Math.max(room.y + 16, Math.min(room.y + room.h - 16, y)));
     }
     var prio = "Medium";
     Array.prototype.forEach.call(document.getElementsByName("prio"), function (r) { if (r.checked) prio = r.value; });
     var item = $("f-item").value || null;
-    var is = { id: state.nextId++, x: x, y: y, room: roomId, item: item, desc: desc, prio: prio, owner: $("f-owner").value, status: "open", day: currentDay };
+    var is = { id: state.nextId++, x: x, y: y, room: roomId, item: item, desc: desc, prio: prio, owner: $("f-owner").value, status: "open", logged: iso(new Date()) };
     state.issues.push(is);
-    if (item) {
-      var day = item.split("-")[0], res = state.results[day] || (state.results[day] = {});
-      res[item] = res[item] || {}; res[item].s = "issue";
-    }
-    save(); closeDialog();
-    if (filter === "resolved") setFilter("open");
-    renderAll(); toast("Issue #" + is.id + " pinned in " + room.name);
+    if (item) { state.results[item] = state.results[item] || {}; state.results[item].s = "issue"; }
+    save();
+    if (filter === "resolved") filter = "open";
+    renderAll(); setFilter(filter);
+    closeDialog();
+    toast("Issue #" + is.id + " pinned in " + room.name);
   });
-  dlg.addEventListener("cancel", function () { pending = null; });
 
   /* ---------- Exports ---------- */
-  function stamp() {
-    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
-    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-  }
+  function stamp() { return iso(new Date()); }
   function download(blob, name) {
     var url = URL.createObjectURL(blob), a = document.createElement("a");
     a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   }
 
-  $("btn-xlsx").addEventListener("click", function () {
+  function exportXlsx() {
     if (!window.XLSX) { toast("The Excel library didn't load. Check that xlsx.full.min.js is next to this page."); return; }
-    var wb = XLSX.utils.book_new();
-
-    var sum = [["GEMBA Walk Report", ""], ["Site", "Sample Office, Level 1"], ["Exported", stamp()], [], ["Day", "Zone", "Checks done", "Total checks", "Flagged"]];
-    DAYS.forEach(function (d) {
-      var pr = dayProgress(d.id);
-      sum.push([d.label, d.zone ? ZONES[d.zone].name + ": " + ZONES[d.zone].label : "Close-out", pr.done, pr.total, pr.issues]);
-    });
-    var open = state.issues.filter(function (i) { return i.status !== "resolved"; });
-    sum.push([], ["Open issues", open.length], ["High", open.filter(function (i) { return i.prio === "High"; }).length],
-      ["Medium", open.filter(function (i) { return i.prio === "Medium"; }).length], ["Low", open.filter(function (i) { return i.prio === "Low"; }).length],
-      ["Resolved", state.issues.length - open.length]);
-    var ws1 = XLSX.utils.aoa_to_sheet(sum); ws1["!cols"] = [{ wch: 16 }, { wch: 36 }, { wch: 13 }, { wch: 13 }, { wch: 10 }];
+    buildXlsx();
+  }
+  function buildXlsx() {
+    var wb = XLSX.utils.book_new(), pr = progress(), open = openIssues();
+    var sum = [
+      ["GEMBA Walk Report", ""], ["Site", "Sample Office, Level 1"], ["Walk date", longDate(state.walkDate || iso(new Date()))], ["Exported", stamp()], [],
+      ["Checks done", pr.done + " of " + pr.total], ["Checks flagged", pr.issues], [],
+      ["Open issues", open.length],
+      ["High", open.filter(function (i) { return i.prio === "High"; }).length],
+      ["Medium", open.filter(function (i) { return i.prio === "Medium"; }).length],
+      ["Low", open.filter(function (i) { return i.prio === "Low"; }).length],
+      ["Resolved", state.issues.length - open.length], [],
+      ["Open issues by owner", ""]
+    ];
+    ownerCounts().forEach(function (r) { sum.push([r.owner, r.n]); });
+    var ws1 = XLSX.utils.aoa_to_sheet(sum); ws1["!cols"] = [{ wch: 22 }, { wch: 34 }];
     XLSX.utils.book_append_sheet(wb, ws1, "Summary");
 
-    var chk = [["Day", "Zone", "Category", "Check", "Result", "Note"]];
-    DAYS.forEach(function (d) {
-      var res = state.results[d.id] || {};
-      checksFor(d.id).forEach(function (c) {
-        var r = res[c.id] || {};
-        chk.push([d.label, d.zone ? ZONES[d.zone].name : "All", c.cat, c.text,
-          r.s === "pass" ? "Pass" : r.s === "issue" ? "Issue" : r.s === "na" ? "N/A" : "Not checked", r.n || ""]);
-      });
+    var chk = [["Category", "Check", "Result", "Note"]];
+    CHECKS.forEach(function (c) {
+      var r = state.results[c.id] || {};
+      chk.push([c.cat, c.text, r.s === "pass" ? "Pass" : r.s === "issue" ? "Issue" : r.s === "na" ? "N/A" : "Not checked", r.n || ""]);
     });
-    var ws2 = XLSX.utils.aoa_to_sheet(chk); ws2["!cols"] = [{ wch: 11 }, { wch: 8 }, { wch: 16 }, { wch: 60 }, { wch: 12 }, { wch: 40 }];
+    var ws2 = XLSX.utils.aoa_to_sheet(chk); ws2["!cols"] = [{ wch: 16 }, { wch: 60 }, { wch: 12 }, { wch: 40 }];
     XLSX.utils.book_append_sheet(wb, ws2, "Checklist");
 
-    var iss = [["#", "Status", "Priority", "Room", "Zone", "Issue", "Related check", "Owner", "Logged"]];
+    var iss = [["#", "Status", "Priority", "Room", "Issue", "Related check", "Owner", "Logged"]];
     state.issues.slice().sort(function (a, b) { return a.id - b.id; }).forEach(function (i) {
-      var r = roomById(i.room), it = itemById(i.item);
-      iss.push([i.id, i.status === "resolved" ? "Resolved" : "Open", i.prio, r.name, r.zone ? ZONES[r.zone].name : "",
-        i.desc, it ? it.text : "", i.owner, dayById(i.day).label]);
+      var it = itemById(i.item);
+      iss.push([i.id, i.status === "resolved" ? "Resolved" : "Open", i.prio, roomById(i.room).name,
+        i.desc, it ? it.text : "", i.owner, i.logged || ""]);
     });
-    var ws3 = XLSX.utils.aoa_to_sheet(iss); ws3["!cols"] = [{ wch: 5 }, { wch: 10 }, { wch: 9 }, { wch: 22 }, { wch: 8 }, { wch: 50 }, { wch: 45 }, { wch: 15 }, { wch: 11 }];
+    var ws3 = XLSX.utils.aoa_to_sheet(iss); ws3["!cols"] = [{ wch: 5 }, { wch: 10 }, { wch: 9 }, { wch: 22 }, { wch: 50 }, { wch: 45 }, { wch: 15 }, { wch: 11 }];
     XLSX.utils.book_append_sheet(wb, ws3, "Issues");
 
     XLSX.writeFile(wb, "GEMBA-Walk-Report-" + stamp() + ".xlsx");
     toast("Excel report downloaded.");
-  });
+  }
 
-  $("btn-png").addEventListener("click", function () {
+  function exportPng() {
     var svg = document.createElementNS(SVGNS, "svg");
     svg.setAttribute("xmlns", SVGNS);
     svg.setAttribute("viewBox", "0 -70 1000 740");
@@ -1088,11 +1083,11 @@
     var font = "Segoe UI, Helvetica, Arial, sans-serif";
     var title = el("text", { x: 20, y: -36, "font-family": font, "font-size": 22, "font-weight": 700, fill: "#1b1f24" }, svg);
     title.textContent = "GEMBA Walk: Sample Office, Level 1";
-    var open = state.issues.filter(function (i) { return i.status !== "resolved"; }).length;
+    var open = openIssues().length;
     var sub = el("text", { x: 20, y: -12, "font-family": font, "font-size": 14, fill: "#4a525c" }, svg);
     sub.textContent = "Issues map. " + open + " open, " + (state.issues.length - open) + " resolved. Exported " + stamp() + ".";
     var g = el("g", {}, svg);
-    drawPlan(g, { activeZone: null, interactive: false });
+    drawPlan(g, { interactive: false });
     var lx = 20;
     [["High", "#b42318"], ["Medium", "#b54708"], ["Low", "#4a525c"], ["Resolved", "#b9bec6"]].forEach(function (l) {
       el("circle", { cx: lx + 8, cy: 626, r: 8, fill: l[1] }, svg);
@@ -1109,6 +1104,10 @@
     };
     img.onerror = function () { toast("Couldn't build the image in this browser."); };
     img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-export]"), function (b) {
+    b.addEventListener("click", function () { if (b.getAttribute("data-export") === "xlsx") exportXlsx(); else exportPng(); });
   });
 
   $("btn-reset").addEventListener("click", function () {
@@ -1117,7 +1116,7 @@
   });
 
   /* ---------- Render ---------- */
-  function renderAll() { renderDays(); renderPlan(); renderChecklist(); renderIssues(); }
+  function renderAll() { renderPlan(); renderChecklist(); renderReport(); renderIssues(); }
   renderAll();
 })();
 </script>
