@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jaydon David | Workplace Operations, Built with AI</title>
 <meta name="description" content="Jaydon David runs multi-site office operations and builds the tools his team uses with AI. Live demos you can try.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Jaydon David | Workplace Operations, Built with AI">
+<meta property="og:description" content="Multi-site workplace operations with a five-star hotel standard, and the tools behind it, built with Claude. Try the GEMBA Walk Inspector demo.">
+<meta property="og:url" content="https://jaydondavid.github.io/">
+<meta property="og:image" content="https://jaydondavid.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GEMBA Walk Inspector: an office floor plan with numbered issue pins next to four required safety checks.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jaydondavid.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230071e3%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,6 +98,10 @@
   .work h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
   .work .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; color: var(--muted); font-weight: 500; letter-spacing: -0.015em; }
   .work .where { margin: 18px auto 0; max-width: 36em; color: var(--ink-2); }
+  .facts { list-style: none; margin: 40px auto 0; padding: 0; display: flex; justify-content: center; gap: 16px 56px; flex-wrap: wrap; }
+  .facts li { text-align: center; }
+  .facts b { display: block; font-family: var(--display); font-size: clamp(36px, 4.4vw, 48px); line-height: 1; letter-spacing: -0.035em; font-weight: 700; }
+  .facts span { display: block; margin-top: 8px; font-size: 15px; color: var(--muted); letter-spacing: -0.01em; }
 
   .bento {
     max-width: 1100px; margin: 64px auto 0; padding: 0 22px;
@@ -190,16 +204,22 @@
     </div>
   </div>
   <a class="hero-shot" href="gemba-walk/" aria-label="Open the GEMBA Walk Inspector demo" style="display:block">
-    <img src="img/hero.jpg" width="2000" height="1162" alt="GEMBA Walk Inspector: an office floor plan with numbered issue pins next to a checklist with Pass, Issue and N/A buttons.">
+    <img src="img/hero.jpg" width="2000" height="1162" alt="GEMBA Walk Inspector: an office floor plan with numbered issue pins and a Log an issue button, next to four required safety checks.">
   </a>
   <p class="hero-foot">The demo is live. Click the screenshot to try it, no sign-in needed.</p>
 </header>
 
+<main>
 <section class="work" id="work" aria-labelledby="work-title">
   <div class="inner center">
     <h2 id="work-title">GEMBA Walk Inspector</h2>
     <p class="sub">Log it on the walk. Report it in one click.</p>
     <p class="where">Rolled out in October 2026 across four offices, walked daily by each site lead. The demo uses a fictional office.</p>
+    <ul class="facts" aria-label="Measured in the demo">
+      <li><b>2 taps</b><span>to pin an issue, plus a short note</span></li>
+      <li><b>1 tap</b><span>to build the report</span></li>
+      <li><b>0</b><span>apps or accounts to set up</span></li>
+    </ul>
   </div>
 
   <div class="bento">
@@ -216,31 +236,31 @@
         <h3>Made for the walk.</h3>
         <p>Runs on a phone in the browser. No app to install, no account to create.</p>
       </div>
-      <div class="media"><div class="phone"><img src="img/phone.jpg" width="780" height="1688" loading="lazy" alt="The checklist on a phone, with Pass, Issue and N/A buttons for each check."></div></div>
+      <div class="media"><div class="phone"><img src="img/phone.jpg" width="780" height="1688" loading="lazy" alt="The floor plan on a phone, with a Log an issue button above it."></div></div>
     </article>
 
     <article class="tile t-check">
       <div class="copy">
-        <h3>One short checklist.</h3>
-        <p>Twelve checks for the whole office, marked Pass, Issue or N/A.</p>
+        <h3>Four checks, every walk.</h3>
+        <p>Exits, extinguishers, walkways and the IT closet. Everything else you spot goes straight on the map.</p>
       </div>
-      <div class="media"><img src="img/checklist.jpg" width="872" height="1612" loading="lazy" alt="Checklist with checks marked Pass and one flagged as an issue, linked to a pin on the map."></div>
+      <div class="media"><img src="img/checklist.jpg" width="872" height="1088" loading="lazy" alt="Four required safety checks, two passed and one flagged as an issue that is pinned on the map."></div>
     </article>
 
     <article class="tile t-report">
       <div class="copy">
         <h3>The report builds itself.</h3>
-        <p>Open issues, priorities and owners add up as you walk. Copy a summary for email, or download Excel and the floor plan.</p>
+        <p>Open issues, owners and average days to fix add up as you walk. Copy a summary for email, or download Excel and the floor plan.</p>
       </div>
-      <div class="media"><img src="img/report.jpg" width="1300" height="793" loading="lazy" alt="Walk report with open issues, high priority, resolved and checks done, open issues by owner, and buttons to copy a summary or download Excel and the floor plan."></div>
+      <div class="media"><img src="img/report.jpg" width="1300" height="558" loading="lazy" alt="Walk report showing open issues, high priority, average days to fix and required checks done, with open issues by owner and buttons to copy a summary or download Excel and the floor plan."></div>
     </article>
 
     <article class="tile t-issues">
       <div class="copy">
         <h3>Everything open, in one list.</h3>
-        <p>Sorted by priority, with an owner and date on every item. Resolve it here and the report updates.</p>
+        <p>Sorted by priority, with an owner and days open on every item. Mark it fixed or close it with a reason, so nothing quietly disappears.</p>
       </div>
-      <div class="media"><img src="img/issues.jpg" width="1600" height="435" loading="lazy" alt="Issues list showing room, issue, priority, owner and the date it was logged."></div>
+      <div class="media"><img src="img/issues.jpg" width="1600" height="437" loading="lazy" alt="Issues list showing room, issue, priority, owner, date logged and how many days each issue has been open."></div>
     </article>
   </div>
 
@@ -309,6 +329,7 @@
     </div>
   </div>
 </section>
+</main>
 
 <footer>
   <div class="inner">Built with Claude and hosted on GitHub Pages. Demos use a fictional office and sample data.</div>
