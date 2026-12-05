@@ -7,7 +7,7 @@
 <meta name="description" content="Jaydon David runs multi-site office operations and builds the tools his team uses with AI. Live demos you can try.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jaydon David | Workplace Operations, Built with AI">
-<meta property="og:description" content="Multi-site workplace operations with a five-star hotel standard, and the tools behind it, built with Claude. Try the GEMBA Walk Inspector and Floor Plan Markup demos.">
+<meta property="og:description" content="Multi-site workplace operations with a five-star hotel standard, and the tools behind it, built with Claude. Try the live demos.">
 <meta property="og:url" content="https://jaydondavid.github.io/">
 <meta property="og:image" content="https://jaydondavid.github.io/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -59,12 +59,14 @@
   .nav ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; font-size: 13px; letter-spacing: -0.01em; }
   .nav ul a { color: var(--ink-2); }
   .nav ul a:hover { color: var(--ink); text-decoration: none; }
-  @media (max-width: 640px) { .nav ul { gap: 18px; } .nav .hide-sm { display: none; } }
+  @media (max-width: 640px) { .nav ul { gap: 18px; } }
 
   /* shared */
   .inner { max-width: 1024px; margin: 0 auto; padding: 0 22px; }
   .center { text-align: center; }
   h1, h2, h3 { font-family: var(--display); margin: 0; }
+  h2 { font-size: clamp(36px, 5.4vw, 56px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; }
+  .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.32; color: var(--muted); font-weight: 500; letter-spacing: -0.015em; }
   .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
   .pill {
     display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
@@ -76,117 +78,54 @@
   .pill.ghost:hover { background: var(--blue); color: #fff; }
 
   /* hero */
-  .hero { padding: 96px 0 0; overflow: hidden; }
-  .hero h1 {
-    font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700;
-    margin: 0 auto;
-  }
+  .hero { padding: 104px 0 96px; }
+  .hero h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; }
   .hero .lede {
     margin: 22px auto 0; max-width: 31em; font-size: clamp(19px, 2.3vw, 26px); line-height: 1.32;
     color: var(--muted); letter-spacing: -0.015em; font-weight: 500;
   }
-  .hero-shot {
-    width: min(1180px, calc(100% - 44px)); margin: 72px auto 0;
-    border-radius: 22px; overflow: hidden; background: var(--mist);
-    box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 30px 80px rgba(0,0,0,.14);
-    border: 1px solid rgba(0,0,0,.06);
-  }
-  .hero-foot { padding: 28px 22px 100px; color: var(--muted); font-size: 14px; letter-spacing: -0.01em; }
+  @media (max-width: 640px) { .hero { padding: 64px 0 64px; } }
 
   /* work */
-  .work { background: var(--mist); padding: 110px 0 120px; }
-  .work h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
-  .work .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; color: var(--muted); font-weight: 500; letter-spacing: -0.015em; }
-  .work .where { margin: 18px auto 0; max-width: 36em; color: var(--ink-2); }
-  .facts { list-style: none; margin: 40px auto 0; padding: 0; display: flex; justify-content: center; gap: 16px 56px; flex-wrap: wrap; }
-  .facts li { text-align: center; }
-  .facts b { display: block; font-family: var(--display); font-size: clamp(36px, 4.4vw, 48px); line-height: 1; letter-spacing: -0.035em; font-weight: 700; }
-  .facts span { display: block; margin-top: 8px; font-size: 15px; color: var(--muted); letter-spacing: -0.01em; }
-
-  .bento {
-    max-width: 1100px; margin: 64px auto 0; padding: 0 22px;
-    display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px;
-  }
-  .tile { background: #fff; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; }
-  .tile .copy { padding: 36px 40px 0; }
-  .tile h3 { font-size: 28px; line-height: 1.14; letter-spacing: -0.025em; font-weight: 700; }
-  .tile p { margin: 8px 0 0; color: var(--muted); font-size: 17px; max-width: 30em; }
-  .tile .media { margin-top: 28px; flex: 1; display: flex; align-items: flex-end; }
-  .t-plan { grid-column: span 4; }
-  .t-plan .media { padding: 0 28px 28px; }
-  .t-plan .media img { border-radius: 14px; border: 1px solid #ececf0; }
-  .t-phone { grid-column: span 2; background: #1d1d1f; color: #f5f5f7; }
-  .t-phone p { color: var(--night-text); }
-  .t-phone .media { justify-content: center; align-items: flex-end; padding: 0 28px; }
-  .phone {
-    width: 100%; max-width: 250px; border-radius: 40px 40px 0 0; border: 10px solid #3a3a3c; border-bottom: 0;
-    overflow: hidden; background: #fff; aspect-ratio: 390 / 640;
-  }
-  .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .t-check, .t-report { grid-column: span 3; }
-  .t-check .media { flex: none; padding: 0 28px; height: 280px; overflow: hidden; align-items: flex-start; justify-content: center; }
-  .t-check .media img { width: 100%; max-width: 380px; }
-  .t-check .media img { border-radius: 14px 14px 0 0; box-shadow: 0 0 0 1px #ececf0; }
-  .t-report .media { padding: 0 28px 28px; align-items: flex-end; }
-  .t-report .media img { border-radius: 14px; border: 1px solid #ececf0; }
-  .t-issues { grid-column: span 6; }
-  .t-issues .copy { max-width: 640px; }
-  .t-issues .media { padding: 0 28px 28px; }
-  .t-issues .media img { border-radius: 14px; border: 1px solid #ececf0; }
-  .work .btns { margin-top: 56px; }
-
-  /* floor plan section: white background, tiles in mist */
-  .work.alt { background: #fff; }
-  .work.alt .tile { background: var(--mist); }
-  .work.alt .tile.t-phone { background: #1d1d1f; }
-  .fp-shot {
-    display: block; width: min(1100px, calc(100% - 44px)); margin: 56px auto 0;
-    border-radius: 22px; overflow: hidden; background: var(--mist);
-    box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 30px 80px rgba(0,0,0,.14);
-    border: 1px solid rgba(0,0,0,.06);
-  }
-  .work.alt .bento { margin-top: 48px; }
-
-  @media (max-width: 900px) {
-    .bento { grid-template-columns: 1fr 1fr; }
-    .t-issues { grid-column: span 2; }
-    .t-phone { grid-column: span 1; }
-    .t-plan { grid-column: span 1; }
-    .t-check, .t-report { grid-column: span 1; }
-  }
-  @media (max-width: 640px) {
-    .bento { grid-template-columns: 1fr; gap: 16px; padding: 0 14px; }
-    .t-plan, .t-issues, .t-phone, .t-check, .t-report { grid-column: auto; }
-    .tile .copy { padding: 28px 26px 0; }
-    .tile h3 { font-size: 24px; }
-    .t-plan .media, .t-issues .media { padding: 0 16px 16px; }
-    .t-check .media { padding: 0 16px; }
-    .t-report .media { padding: 0 16px 16px; }
+  .work { background: var(--mist); padding: 100px 0 110px; }
+  .cards { list-style: none; margin: 56px auto 0; padding: 0; max-width: 1100px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 22px; }
+  .card { position: relative; background: #fff; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s; }
+  .card:hover { box-shadow: 0 20px 50px rgba(0,0,0,.10); }
+  .card .shot { aspect-ratio: 16 / 10; overflow: hidden; background: var(--mist); border-bottom: 1px solid #ececf0; }
+  .card .shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+  .card .copy { padding: 28px 32px 32px; display: flex; flex-direction: column; flex: 1; }
+  .card h3 { font-size: 28px; line-height: 1.14; letter-spacing: -0.025em; font-weight: 700; }
+  .card p { margin: 8px 0 0; color: var(--ink-2); }
+  .card .proof { color: var(--muted); font-size: 15px; letter-spacing: -0.01em; }
+  .card .go { margin-top: auto; padding-top: 18px; font-size: 17px; }
+  .card .go a::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
+  .card .go a:hover { text-decoration: underline; }
+  .work .note { margin: 28px 0 0; color: var(--muted); font-size: 14px; letter-spacing: -0.01em; }
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; gap: 16px; padding: 0 14px; }
+    .card .copy { padding: 24px 24px 28px; }
+    .card h3 { font-size: 24px; }
   }
 
   /* ai */
-  .ai { background: var(--night); color: #f5f5f7; padding: 120px 0; }
-  .ai h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; color: #f5f5f7; }
-  .ai .sub { margin: 14px auto 0; max-width: 26em; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; color: var(--night-text); font-weight: 500; }
-  .ai-grid { list-style: none; margin: 72px auto 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 56px 64px; max-width: 900px; }
-  .ai-grid h3 { font-size: 28px; line-height: 1.14; letter-spacing: -0.025em; color: #f5f5f7; font-weight: 700; }
-  .ai-grid p { margin: 10px 0 0; color: var(--night-text); font-size: 19px; line-height: 1.42; }
-  @media (max-width: 700px) { .ai-grid { grid-template-columns: 1fr; gap: 40px; } }
+  .ai { background: var(--night); color: #f5f5f7; padding: 110px 0; }
+  .ai h2 { color: #f5f5f7; }
+  .ai-grid { list-style: none; margin: 64px auto 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 48px; max-width: 960px; }
+  .ai-grid h3 { font-size: 24px; line-height: 1.16; letter-spacing: -0.022em; color: #f5f5f7; font-weight: 700; }
+  .ai-grid p { margin: 10px 0 0; color: var(--night-text); font-size: 17px; line-height: 1.45; }
+  @media (max-width: 760px) { .ai-grid { grid-template-columns: 1fr; gap: 32px; } }
 
   /* about */
-  .about { padding: 120px 0; }
-  .about h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; max-width: 17ch; margin: 0 auto; }
-  .about .sub { margin: 18px auto 0; max-width: 30em; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; color: var(--muted); font-weight: 500; }
-  .cv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 72px auto 0; max-width: 900px; padding-top: 40px; border-top: 1px solid #d2d2d7; }
+  .about { padding: 110px 0; }
+  .about h2 { max-width: 17ch; margin: 0 auto; }
+  .cv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; margin: 64px auto 0; max-width: 900px; padding-top: 40px; border-top: 1px solid #d2d2d7; text-align: left; }
   .cv h3 { font-size: 21px; letter-spacing: -0.02em; font-weight: 700; }
   .cv .when { display: block; color: var(--muted); font-size: 14px; margin-bottom: 6px; letter-spacing: -0.01em; }
   .cv p { margin: 8px 0 0; color: var(--ink-2); }
   @media (max-width: 760px) { .cv { grid-template-columns: 1fr; gap: 32px; } }
 
   /* contact */
-  .contact { background: var(--mist); padding: 110px 0 120px; }
-  .contact h2 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.035em; font-weight: 700; }
-  .contact .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 24px); line-height: 1.3; color: var(--muted); font-weight: 500; }
+  .contact { background: var(--mist); padding: 100px 0 110px; }
 
   footer { background: var(--mist); }
   footer .inner { border-top: 1px solid #d2d2d7; padding-top: 18px; padding-bottom: 28px; font-size: 12px; color: var(--muted); letter-spacing: -0.01em; }
@@ -199,7 +138,6 @@
     <a class="me" href="./">Jaydon David</a>
     <ul>
       <li><a href="#work">Work</a></li>
-      <li class="hide-sm"><a href="#ai">How I use AI</a></li>
       <li><a href="#about">About</a></li>
       <li><a href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">LinkedIn</a></li>
     </ul>
@@ -211,153 +149,56 @@
     <h1>Workplace operations,<br> built with AI.</h1>
     <p class="lede">I run multi-site corporate offices with a five-star hotel standard, and I build the tools my team uses with Claude.</p>
     <div class="btns">
-      <a class="pill" href="gemba-walk/">Try the GEMBA demo</a>
+      <a class="pill" href="#work">See my work</a>
       <a class="pill ghost" href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">Connect on LinkedIn</a>
     </div>
   </div>
-  <a class="hero-shot" href="gemba-walk/" aria-label="Open the GEMBA Walk Inspector demo" style="display:block">
-    <img src="img/hero.jpg" width="2000" height="1162" alt="GEMBA Walk Inspector: an office floor plan with numbered issue pins and a Log an issue button, next to four required safety checks.">
-  </a>
-  <p class="hero-foot">The demos are live, no sign-in needed. Click the screenshot to try GEMBA, or <a href="#floor-plan">see Floor Plan Markup</a>.</p>
 </header>
 
 <main>
 <section class="work" id="work" aria-labelledby="work-title">
   <div class="inner center">
-    <h2 id="work-title">GEMBA Walk Inspector</h2>
-    <p class="sub">Log it on the walk. Report it in one click.</p>
-    <p class="where">Rolled out in October 2026 across four offices, walked daily by each site lead. The demo uses a fictional office.</p>
-    <ul class="facts" aria-label="Measured in the demo">
-      <li><b>2 taps</b><span>to pin an issue, plus a short note</span></li>
-      <li><b>1 tap</b><span>to build the report</span></li>
-      <li><b>0</b><span>apps or accounts to set up</span></li>
-    </ul>
+    <h2 id="work-title">Tools I built for my team.</h2>
+    <p class="sub">Each one fixes a routine that used to take too long.</p>
   </div>
-
-  <div class="bento">
-    <article class="tile t-plan">
+  <ul class="cards">
+    <li class="card">
+      <div class="shot"><img src="img/hero.jpg" width="2000" height="1162" alt="GEMBA Walk Inspector: an office floor plan with numbered issue pins next to four required safety checks."></div>
       <div class="copy">
-        <h3>Pin it where it is.</h3>
-        <p>Tap the floor plan and the issue lands on the exact spot, with a priority and an owner.</p>
+        <h3>GEMBA Walk Inspector</h3>
+        <p>Pin issues on the floor plan during the walk. The report, with owners and days to fix, builds itself.</p>
+        <p class="proof">Walked daily at four offices since October 2026.</p>
+        <p class="go"><a href="gemba-walk/">Try the demo &rsaquo;</a></p>
       </div>
-      <div class="media"><img src="img/plan.jpg" width="1426" height="856" loading="lazy" alt="Architectural floor plan of a sample office with numbered issue pins."></div>
-    </article>
-
-    <article class="tile t-phone">
+    </li>
+    <li class="card">
+      <div class="shot"><img src="img/fp-editor.jpg" width="2000" height="1250" alt="Floor Plan Markup: an office plan set up for an event, with round tables, a stage, a lounge and a photo booth."></div>
       <div class="copy">
-        <h3>Made for the walk.</h3>
-        <p>Runs on a phone in the browser. No app to install, no account to create.</p>
+        <h3>Floor Plan Markup</h3>
+        <p>Clean up a floor plan, lay out an event or project, and export a PDF that reopens fully editable.</p>
+        <p class="proof">Built for my team's event layouts and facilities projects.</p>
+        <p class="go"><a href="floor-plan/">Try the demo &rsaquo;</a></p>
       </div>
-      <div class="media"><div class="phone"><img src="img/phone.jpg" width="780" height="1688" loading="lazy" alt="The floor plan on a phone, with a Log an issue button above it."></div></div>
-    </article>
-
-    <article class="tile t-check">
-      <div class="copy">
-        <h3>Four checks, every walk.</h3>
-        <p>Exits, extinguishers, walkways and the IT closet. Everything else you spot goes straight on the map.</p>
-      </div>
-      <div class="media"><img src="img/checklist.jpg" width="872" height="1088" loading="lazy" alt="Four required safety checks, two passed and one flagged as an issue that is pinned on the map."></div>
-    </article>
-
-    <article class="tile t-report">
-      <div class="copy">
-        <h3>The report builds itself.</h3>
-        <p>Open issues, owners and average days to fix add up as you walk. Copy a summary for email, or download Excel and the floor plan.</p>
-      </div>
-      <div class="media"><img src="img/report.jpg" width="1300" height="558" loading="lazy" alt="Walk report showing open issues, high priority, average days to fix and required checks done, with open issues by owner and buttons to copy a summary or download Excel and the floor plan."></div>
-    </article>
-
-    <article class="tile t-issues">
-      <div class="copy">
-        <h3>Everything open, in one list.</h3>
-        <p>Sorted by priority, with an owner and days open on every item. Mark it fixed or close it with a reason, so nothing quietly disappears.</p>
-      </div>
-      <div class="media"><img src="img/issues.jpg" width="1600" height="437" loading="lazy" alt="Issues list showing room, issue, priority, owner, date logged and how many days each issue has been open."></div>
-    </article>
-  </div>
-
-  <div class="btns">
-    <a class="pill" href="gemba-walk/">Try the live demo</a>
-  </div>
-</section>
-
-<section class="work alt" id="floor-plan" aria-labelledby="fp-title">
-  <div class="inner center">
-    <h2 id="fp-title">Floor Plan Markup</h2>
-    <p class="sub">Clean up the plan. Mark it up. Send it.</p>
-    <p class="where">Built for my team's event layouts and facilities projects. The demo uses a sample plan, with AI clean-up turned off.</p>
-    <ul class="facts" aria-label="What the tool does">
-      <li><b>3</b><span>file types to start from: PDF, PNG, JPG</span></li>
-      <li><b>1 file</b><span>reopens with every markup and floor</span></li>
-      <li><b>0</b><span>apps or accounts to set up</span></li>
-    </ul>
-  </div>
-
-  <a class="fp-shot" href="floor-plan/" aria-label="Open the Floor Plan Markup demo">
-    <img src="img/fp-editor.jpg" width="2000" height="1250" loading="lazy" alt="Floor Plan Markup: an office plan set up for an event, with six round tables, a stage, a lounge and a photo booth, next to a legend showing 48 seats at 6 tables.">
-  </a>
-
-  <div class="bento">
-    <article class="tile t-plan">
-      <div class="copy">
-        <h3>Clean it up first.</h3>
-        <p>Hide old furniture, dimensions and notes. With my team, Claude suggests what to remove and nothing changes until we approve it. The original always stays underneath.</p>
-      </div>
-      <div class="media"><img src="img/fp-compare.jpg" width="1324" height="896" loading="lazy" alt="Before and after: a cluttered office plan beside the same plan cleaned up and marked up for an event."></div>
-    </article>
-
-    <article class="tile t-phone">
-      <div class="copy">
-        <h3>Works on a phone.</h3>
-        <p>Mark up a plan on site, right in the browser. No app to install.</p>
-      </div>
-      <div class="media"><div class="phone"><img src="img/fp-phone.jpg" width="780" height="1688" loading="lazy" alt="The marked-up floor plan on a phone, with the tools along the bottom."></div></div>
-    </article>
-
-    <article class="tile t-check">
-      <div class="copy">
-        <h3>Tables, stages and signs.</h3>
-        <p>Pick from furniture, event, facilities and safety symbols. Seats add up on their own.</p>
-      </div>
-      <div class="media"><img src="img/fp-symbols.jpg" width="720" height="1608" loading="lazy" alt="Event symbols to place on the plan: catering, coffee station, bar, dessert, water station and check-in."></div>
-    </article>
-
-    <article class="tile t-report">
-      <div class="copy">
-        <h3>Exports that stay editable.</h3>
-        <p>Save a PDF for printing or a PNG for email. Upload either one later and every markup comes back.</p>
-      </div>
-      <div class="media"><img src="img/fp-export.jpg" width="1300" height="1101" loading="lazy" alt="Export screen with a print preview and legend, paper size, layer switches, and Save PDF and Save PNG buttons."></div>
-    </article>
-  </div>
-
-  <div class="btns">
-    <a class="pill" href="floor-plan/">Try the live demo</a>
-  </div>
+    </li>
+  </ul>
+  <div class="inner center"><p class="note">Both demos use a sample office and open in your browser. No sign-in needed.</p></div>
 </section>
 
 <section class="ai" id="ai" aria-labelledby="ai-title">
   <div class="inner">
-    <div class="center">
-      <h2 id="ai-title">How I use AI.</h2>
-      <p class="sub">Seven years running hotels and offices taught me where time gets lost. I design the fix, test it on the floor, and build it with Claude.</p>
-    </div>
+    <h2 id="ai-title" class="center">How I use AI.</h2>
     <ul class="ai-grid">
       <li>
         <h3>Start from the real routine.</h3>
-        <p>I write down how the work is done today, step by step, before anything gets built.</p>
+        <p>I map how the work is done today before anything gets built.</p>
       </li>
       <li>
-        <h3>Build small, then test on the floor.</h3>
-        <p>My team uses each tool on real walks and events, and it gets fixed based on what slows them down.</p>
-      </li>
-      <li>
-        <h3>Keep it usable by everyone.</h3>
-        <p>Tools open from a link, work on a phone, and need no special accounts.</p>
+        <h3>Test it on the floor.</h3>
+        <p>My team uses each tool on real walks and events, and I fix what slows them down.</p>
       </li>
       <li>
         <h3>Protect the data.</h3>
-        <p>Client and company information stays out of public demos. Everything shown here is sample data.</p>
+        <p>Client and company information never goes into public demos.</p>
       </li>
     </ul>
   </div>
@@ -367,16 +208,16 @@
   <div class="inner">
     <h2 id="about-title">From five-star hotels to the workplace.</h2>
     <p class="sub">Seven years in luxury hospitality taught me that people notice the details. I bring that to every office walk, event and vendor.</p>
-    <div class="cv" style="text-align:left">
+    <div class="cv">
       <div>
         <span class="when">2024 to now</span>
         <h3>Multi-Site Workplace Manager</h3>
-        <p>Workplace operations for corporate offices in several US cities: vendors, events, space, safety, and a team of community managers.</p>
+        <p>Corporate offices in several US cities: vendors, events, space, safety, and a team of community managers.</p>
       </div>
       <div>
         <span class="when">7 years</span>
         <h3>Luxury hospitality management</h3>
-        <p>Hotels in Manila and New Orleans. Trained a hotel team in upselling and doubled upsell revenue.</p>
+        <p>Hotels in Manila and New Orleans. Doubled upsell revenue by training a hotel team.</p>
       </div>
       <div>
         <span class="when">Education</span>
