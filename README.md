@@ -11,6 +11,7 @@ Personal portfolio of Jaydon David, Multi-Site Workplace Manager. Live site: htt
 ## Notes
 
 - Everything is plain HTML, CSS and JavaScript. No build step and no tracking. Floor Plan Markup loads Konva, pdf-lib, pdf.js and Font Awesome from the jsDelivr CDN.
+- **Event Planner demo** (`event-planner/`): run an event planning call from one screen, with the questions, decisions, a task tracker, risks, run of show with a Day-of Mode, budget and quotes, and an Excel workbook and recap to send. Opens on a fictional sample event. AI runs inside Claude, so it is off in this public demo; downloads work.
 - Each tool has a short film (`films/`), opened from the "Watch the film" button on the home page. The films show the real tools with sample data. The music is original, composed and synthesized for these films, so it is fully owned.
 - The demos use a fictional office and sample data. Entries are saved only in the visitor's browser and never leave it.
 - No client or company information is included.

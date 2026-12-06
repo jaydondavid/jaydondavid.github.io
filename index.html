@@ -88,7 +88,7 @@
 
   /* work */
   .work { background: var(--mist); padding: 100px 0 110px; }
-  .cards { list-style: none; margin: 56px auto 0; padding: 0; max-width: 1100px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 0 22px; }
+  .cards { list-style: none; margin: 56px auto 0; padding: 0; max-width: 1280px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; padding: 0 22px; }
   .card { position: relative; background: #fff; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s; }
   .card:hover { box-shadow: 0 20px 50px rgba(0,0,0,.10); }
   .card .shot { aspect-ratio: 16 / 10; overflow: hidden; background: var(--mist); border-bottom: 1px solid #ececf0; }
@@ -119,8 +119,9 @@
   .card .go a::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
   .card .go a:hover { text-decoration: underline; }
   .work .note { margin: 28px 0 0; color: var(--muted); font-size: 14px; letter-spacing: -0.01em; }
+  @media (max-width: 1060px) and (min-width: 761px) { .cards { grid-template-columns: 1fr; max-width: 720px; } }
   @media (max-width: 760px) {
-    .cards { grid-template-columns: 1fr; gap: 16px; padding: 0 14px; }
+    .cards { grid-template-columns: 1fr; gap: 16px; padding: 0 14px; max-width: 640px; }
     .card .copy { padding: 24px 24px 28px; }
     .card h3 { font-size: 24px; }
   }
@@ -198,8 +199,17 @@
         <p class="go"><a href="floor-plan/">Try the demo &rsaquo;</a><button class="watch" type="button" data-src="films/floor-plan.mp4" data-poster="films/floor-plan.jpg" data-title="Floor Plan Markup"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.6v10.8c0 .8.9 1.3 1.6.8l8.4-5.4c.6-.4.6-1.2 0-1.6L2.6.8C1.9.3 1 .8 1 1.6z" fill="currentColor"/></svg>Watch the film <span>1:15</span></button></p>
       </div>
     </li>
+    <li class="card">
+      <div class="shot"><img src="img/ep-tracker.jpg" width="2000" height="1250" alt="Event Planner: a sample town hall with its countdown, open tasks, risks and what is due this week."></div>
+      <div class="copy">
+        <h3>Event Planner</h3>
+        <p>Run the planning call from one screen and leave with the tasks, run of show, budget and recap done.</p>
+        <p class="proof">Used on my team's planning calls for corporate events.</p>
+        <p class="go"><a href="event-planner/">Try the demo &rsaquo;</a><button class="watch" type="button" data-src="films/event-planner.mp4" data-poster="films/event-planner.jpg" data-title="Event Planner"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.6v10.8c0 .8.9 1.3 1.6.8l8.4-5.4c.6-.4.6-1.2 0-1.6L2.6.8C1.9.3 1 .8 1 1.6z" fill="currentColor"/></svg>Watch the film <span>1:20</span></button></p>
+      </div>
+    </li>
   </ul>
-  <div class="inner center"><p class="note">Both demos use a sample office and open in your browser. No sign-in needed.</p></div>
+  <div class="inner center"><p class="note">Each demo uses sample data and opens in your browser. No sign-in needed.</p></div>
 </section>
 
 <section class="ai" id="ai" aria-labelledby="ai-title">
