@@ -30,7 +30,7 @@
     var R = function (id, day, time, dur, item, owner, site, notes) { return { id: id, day: day, time: time, dur: dur, item: item, owner: owner, site: site, notes: notes || "" }; };
     return {
       v: 2,
-      brief: { name: "Leadership Town Hall", type: "Town hall or broadcast", date: d(E), time: "2:00 to 3:00 PM", sites: ["HQ", "NTH"], headcount: "220 at the main office, 90 at the north office", budget: "$12,000", known: "Main session at the main office, streamed live to the north office. Short reception at both offices after.", contacts: "", vendors: "" },
+      brief: { name: "Leadership Town Hall", type: "Town hall or broadcast", date: d(E), time: "2:00 to 3:00 PM", sites: ["HQ", "NTH"], headcount: "220 at the main office, 90 at the north office", budget: "Includes catering at both offices. Marcus Lee approves every quote.", known: "Main session at the main office, streamed live to the north office. Short reception at both offices after.", contacts: "", vendors: "" },
       contacts: [
         { id: "c1", name: "Priya Shah", org: "Client", role: "Comms lead", site: "HQ", reach: "" },
         { id: "c2", name: "Marcus Lee", org: "Client", role: "Executive office, approves budget", site: "HQ", reach: "" },
