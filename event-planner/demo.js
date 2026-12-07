@@ -116,11 +116,12 @@
         { id: "r4", text: "The budget was not approved.", severity: "medium", owner: "Marcus Lee", status: "Closed", mitigation: "Marcus approved $12,000.", meetingId: "m1", date: d(-9) }
       ],
       quotes: [
-        { id: "qt1", vendor: "Production team", desc: "Cameras, audio, stream and Q&A form", site: "HQ", amount: "6400", status: "Approved", approver: "Marcus Lee", iwg: true, iwgPct: "10", abm: false, abmPct: "10" },
-        { id: "qt2", vendor: "Catering partner", desc: "Reception for 220, main office", site: "HQ", amount: "2420", status: "Sent for approval", approver: "Marcus Lee", iwg: true, iwgPct: "10", abm: false, abmPct: "10" },
-        { id: "qt3", vendor: "Catering partner", desc: "Reception for 90, north office", site: "NTH", amount: "990", status: "Quote received", approver: "", iwg: true, iwgPct: "10", abm: false, abmPct: "10" }
+        { id: "qt1", vendor: "Production team", desc: "Cameras, audio, stream and Q&A form", site: "HQ", amount: "6400", status: "Approved", approver: "Marcus Lee" },
+        { id: "qt2", vendor: "Catering partner", desc: "Reception for 220, main office", site: "HQ", amount: "2420", status: "Sent for approval", approver: "Marcus Lee" },
+        { id: "qt3", vendor: "Catering partner", desc: "Reception for 90, north office", site: "NTH", amount: "990", status: "Quote received", approver: "" }
       ],
       budgetTarget: "12000",
+      feePct: "10",
       runOfShow: [
         R("ro1", "Setup day", "2:00 PM", "120", "Production team load-in and setup in the main training room", "Production team", "HQ", "Crew of six, on the access list."),
         R("ro2", "Setup day", "2:30 PM", "60", "Screen and audio set up in the café overflow", "Production team", "HQ"),

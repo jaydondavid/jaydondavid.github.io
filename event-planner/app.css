@@ -963,17 +963,10 @@ table.edit input[type=text],table.edit input[type=date],table.edit select,table.
 table.edit input[type=text]:hover,table.edit input[type=date]:hover,table.edit select:hover,table.edit textarea:hover{background-color:var(--fill);border-color:transparent}
 table.edit input[type=text]:focus,table.edit input[type=date]:focus,table.edit select:focus,table.edit textarea:focus{background-color:var(--lg-field);border-color:var(--blue-fill);box-shadow:0 0 0 4px var(--blue-tint-line)}
 body[data-tab="run-of-show"] table.edit{table-layout:fixed;min-width:880px}
-body[data-tab="run-of-show"] table.edit th:nth-child(1){width:132px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(2){width:104px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(3){width:64px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(5){width:120px}
-body[data-tab="run-of-show"] table.edit th:nth-child(6){width:92px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(7){width:19%}
-body[data-tab="run-of-show"] table.edit th:nth-child(8){width:112px}
 body[data-tab="run-of-show"] table.edit input,body[data-tab="run-of-show"] table.edit select{min-width:0}
 body[data-tab="budget"] table.edit th:nth-child(1){min-width:132px}
 body[data-tab="budget"] table.edit th:nth-child(2){min-width:200px}
-body[data-tab="budget"] table.edit th:nth-child(7){min-width:176px}
+body[data-tab="budget"] table.edit th:nth-child(6){min-width:176px}
 /* row actions as icons: move up, move down, remove */
 table.edit td .btn.small.ghost:is([data-act^="del-"],[data-act^="move-"]),.ch1 .cx{font-size:0;width:32px;min-width:32px;padding:0;gap:0;border-radius:50%}
 table.edit td .btn.small.ghost:is([data-act^="del-"],[data-act^="move-"])::before,.ch1 .cx::before{content:"";width:17px;height:17px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
@@ -1012,21 +1005,28 @@ input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;appeara
 table.edit textarea.rkta.nl{min-width:0;min-height:0}
 body[data-tab="contacts"] table.edit th:nth-child(4){width:150px}
 body[data-tab="contacts"] table.edit th:nth-child(6){width:52px}
-body[data-tab="run-of-show"] table.edit th:nth-child(1){width:150px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(2){width:116px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(5){width:150px}
-body[data-tab="run-of-show"] table.edit th:nth-child(6){width:100px!important}
-body[data-tab="run-of-show"] table.edit th:nth-child(7){width:17%}
-body[data-tab="run-of-show"] table.edit{min-width:1040px}
-table.edit.bgt{table-layout:fixed;min-width:1100px}
+/* run of show: Time, Mins, What Happens, Owner, Site, Notes, actions; lines grouped under day rows */
+body[data-tab="run-of-show"] table.edit th:nth-child(1){width:116px}
+body[data-tab="run-of-show"] table.edit th:nth-child(2){width:64px}
+body[data-tab="run-of-show"] table.edit th:nth-child(4){width:150px}
+body[data-tab="run-of-show"] table.edit th:nth-child(5){width:100px}
+body[data-tab="run-of-show"] table.edit th:nth-child(6){width:22%}
+body[data-tab="run-of-show"] table.edit th:nth-child(7){width:84px}
+body[data-tab="run-of-show"] table.edit{min-width:920px}
+table.edit td.rosday{padding:18px 0 6px;border-bottom:1px solid var(--line2)}
+table.edit tr:first-child td.rosday{padding-top:4px}
+td.rosday .row{gap:10px;align-items:center}
+td.rosday h3{margin:0}
+table.edit td.rosnone{color:var(--muted);font-size:.9rem;padding:10px 0}
+table.edit.bgt{table-layout:fixed;min-width:1000px}
 table.edit.bgt th:nth-child(1){width:150px}
 table.edit.bgt th:nth-child(3){width:92px}
-table.edit.bgt th:nth-child(4){width:96px}
+table.edit.bgt th:nth-child(4){width:110px}
 table.edit.bgt th:nth-child(5){width:120px}
-table.edit.bgt th:nth-child(6){width:100px}
-table.edit.bgt th:nth-child(7){width:186px}
-table.edit.bgt th:nth-child(8){width:164px}
-table.edit.bgt th:nth-child(9){width:48px}
+table.edit.bgt th:nth-child(6){width:186px}
+table.edit.bgt th:nth-child(7){width:164px}
+table.edit.bgt th:nth-child(8){width:84px}
+.qfee{display:flex;margin-top:4px}
 table.edit.bgt :is(input,select){min-width:0}
 .apr{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .apr .chip{align-self:flex-start}
@@ -1062,3 +1062,19 @@ details.mlog table{margin-top:8px}
 details.fold{margin-top:12px}
 details.fold>summary{cursor:pointer;font-size:.9rem;padding:4px 0}
 details.fold[open]>summary{margin-bottom:8px}
+
+/* row "More" menu: options that are rarely needed stay one click away */
+.rmenu>summary.btn::before{display:none}
+.rmenu>summary.btn{width:32px;min-width:32px;height:32px;padding:0;justify-content:center;border-radius:50%;font-size:20px;line-height:1;letter-spacing:0}
+.rmenu .menu-pop{position:fixed;inset:auto;margin:0;right:auto;min-width:230px;max-width:min(320px,calc(100vw - 24px));z-index:30}
+.rmenu .menu-pop button{padding:9px 14px;font-weight:500;font-size:.92rem}
+.rmenu .menu-pop button[aria-checked="true"]{color:var(--accent)}
+.rmenu .menu-pop button[aria-checked="true"]::after{content:" (current)";font-weight:400;color:var(--muted)}
+.rmenu .mhead{padding:8px 14px 2px;font-size:.8rem;color:var(--muted)}
+.rmenu .mfield{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:.92rem}
+.rmenu .mfield input[type=text]{width:64px}
+.rmenu hr{border:0;border-top:1px solid var(--line2);margin:4px 8px}
+@supports selector(:popover-open){.rmenu .menu-pop:not(:popover-open){display:none}}
+/* phones: a note's text takes its own line before it gets squeezed into a sliver; day headings stay in view while the table scrolls sideways */
+@media (max-width:600px){.note p{flex:1 1 14rem}}
+td.rosday>.row{position:sticky;left:0;width:min(100%,calc(100vw - 96px))}

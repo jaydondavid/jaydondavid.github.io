@@ -46,12 +46,12 @@ const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 function blank(){
   const m={id:uid(),date:todayISO(),label:"Kickoff"};
   return {v:2,brief:{name:"",type:EVENT_TYPES[0],date:"",time:"",sites:[],headcount:"",contacts:"",vendors:"",budget:"",known:""},
-    questions:[],notes:[],items:[],flags:[],risks:[],quotes:[],issues:[],files:[],wrap:{well:"",change:"",feedback:"",attendance:"",report:""},closed:false,budgetTarget:"",meetings:[m],currentMeeting:m.id,stepKey:"",recap:{subject:"",concise:"",detailed:""},
+    questions:[],notes:[],items:[],flags:[],risks:[],quotes:[],issues:[],files:[],wrap:{well:"",change:"",feedback:"",attendance:"",report:""},closed:false,budgetTarget:"",feePct:"10",meetings:[m],currentMeeting:m.id,stepKey:"",recap:{subject:"",concise:"",detailed:""},
     workstreams:DEFAULT_WS.slice(),contacts:[],runOfShow:[],changes:[]};
 }
 let state=blank(), loaded=false, db=null, sample=null, downloads=null, assets=null, storage="none";
 let oldOpen=false, changeDraft=""; const orig=new Map();
-let tab="brief", busy="", aiErr="", briefErr="", modelUsed="", lastReview="", filt={site:"",owner:"",ws:""}, transcript="";
+let tab="brief", busy="", aiErr="", briefErr="", modelUsed="", lastReview="", filt={site:"",owner:"",ws:"",over:false}, transcript="";
 const pending=new Set();
 
 /* ---------- capabilities and persistence ---------- */
@@ -74,7 +74,9 @@ async function flush(){
 }
 function adopt(d){ if(d&&d.brief&&Array.isArray(d.meetings)&&d.meetings.length){ d=JSON.parse(JSON.stringify(d)); /* saved data arrives read-only; work on a copy */ const b=blank(); state=Object.assign(b,d); state.brief=Object.assign(blank().brief,d.brief); ["questions","notes","items","flags","risks","quotes","issues","files","contacts","runOfShow","workstreams","changes"].forEach(k=>{ if(!Array.isArray(state[k]))state[k]=b[k]; });
   state.items.forEach(i=>{ if(i.proposed){ delete i.proposed; i.isNew=true; } }); /* Claude's items now go straight to the tracker */
-  delete state.rooms; /* headcount by room was retired */ state.wrap=Object.assign({well:"",change:"",feedback:"",attendance:"",report:""},state.wrap||{});
+  delete state.rooms; /* headcount by room was retired */
+  if(d.feePct===undefined){ const on=state.quotes.filter(q=>q.iwg!==false), tally={}; on.forEach(q=>{ const k=String(q.iwgPct||"10"); tally[k]=(tally[k]||0)+1; }); state.feePct=Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0]||"10";
+    state.quotes.forEach(q=>{ if(q.feeMode)return; if(q.iwg===false)q.feeMode="none"; else if(String(q.iwgPct||"10")!==state.feePct)q.feeMode="custom"; }); } /* the per-quote fee switch became one event rate */ state.wrap=Object.assign({well:"",change:"",feedback:"",attendance:"",report:""},state.wrap||{});
   state.flags.forEach(f=>{ if(f&&f.text&&!state.risks.some(r=>r.text===f.text))state.risks.push({id:f.id||uid(),text:f.text,severity:f.severity==="high"?"high":"medium",owner:"",status:"Open",mitigation:"",meetingId:state.currentMeeting,date:todayISO()}); }); state.flags=[]; /* flags became a lasting risk log */
   if(!state.contacts.length&&!state.contactsMoved){ const split=t=>String(t||"").split(/[,\n;]+/).map(x=>x.trim()).filter(Boolean);
     split(state.brief.contacts).forEach(n=>state.contacts.push({id:uid(),name:n,org:"",role:"",site:"",reach:""}));
@@ -148,9 +150,14 @@ function people(){ const s=new Set(); state.contacts.forEach(c=>c.name&&s.add(c.
 const num=v=>{ const n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,"")); return isFinite(n)?n:0; };
 const usd=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 const usd0=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
-function quoteCalc(q){ const amt=num(q.amount), abm=0, iwg=q.iwg?amt*num(q.iwgPct)/100:0; return {amt,abm,iwg,total:amt+abm+iwg}; }
+const feeOf=q=>q.feeMode==="none"?0:q.feeMode==="custom"?num(q.iwgPct):num(state.feePct); /* one service fee for the event; a quote can opt out or use its own rate */
+function quoteCalc(q){ const amt=num(q.amount), abm=0, iwg=amt*feeOf(q)/100; return {amt,abm,iwg,total:amt+abm+iwg}; }
 function budgetTotals(){ const live=state.quotes.filter(q=>q.status!=="Declined"); const t=live.reduce((a,q)=>{ const c=quoteCalc(q); return {amt:a.amt+c.amt,abm:a.abm+c.abm,iwg:a.iwg+c.iwg,total:a.total+c.total}; },{amt:0,abm:0,iwg:0,total:0}); t.approved=live.filter(q=>q.status==="Approved").reduce((a,q)=>a+quoteCalc(q).total,0); return t; }
 const ROSDAYS=["Setup day","Event day","After the event"];
+const sortRos=()=>state.runOfShow.sort((x,y)=>(ROSDAYS.indexOf(x.day||"Event day")-ROSDAYS.indexOf(y.day||"Event day"))||(tmin(x.time)-tmin(y.time))); /* lines always read in day and time order */
+const rowMenu=(label,items)=>`<details class="menu rmenu"><summary class="btn small ghost" aria-label="${esc(label)}" title="More options">&#8943;</summary><div class="menu-pop" popover="manual">${items.filter(Boolean).join("")}</div></details>`;
+const mBtn=(attrs,text,on)=>`<button type="button" ${attrs}${on===undefined?"":` aria-checked="${on?"true":"false"}"`}>${text}</button>`;
+const mHead=t=>`<div class="mhead">${esc(t)}</div>`;
 const tmin=t=>{ const m=String(t||"").match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i); if(!m)return 9999; let h=+m[1]; const ap=(m[3]||"").toLowerCase(); if(ap==="pm"&&h<12)h+=12; if(ap==="am"&&h===12)h=0; return h*60+(+m[2]||0); };
 const isoDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))?String(v):"";
 const pendingApprovals=()=>state.notes.filter(n=>n.kind==="decision"&&!n.superseded&&n.approval==="Waiting on approval").map(n=>({what:n.text,who:n.approver||"",kind:"Decision",by:isoDate(n.needBy)})).concat(state.quotes.filter(q=>q.status==="Sent for approval").map(q=>({what:(q.vendor||"Vendor")+(q.desc?", "+q.desc:"")+", "+usd(quoteCalc(q).total),who:q.approver||"",kind:"Quote",by:isoDate(q.needBy)}))).map(x=>Object.assign(x,{late:!!x.by&&x.by<todayISO()})).sort((a,b)=>(b.late-a.late)||((a.by||"9999")<(b.by||"9999")?-1:(a.by||"9999")>(b.by||"9999")?1:0));
@@ -457,7 +464,7 @@ const dow=iso=>{ const p=iso.split("-"); return new Date(+p[0],+p[1]-1,+p[2]).to
 function vBoard(){
   const all=liveItems(), t=todayISO();
   const owners=[...new Set(all.flatMap(i=>ownersOf(i.owner).concat(subs(i).flatMap(x=>ownersOf(x.owner)))))].sort();
-  const items=all.filter(i=>(!filt.site||i.site===filt.site)&&(!filt.owner||(filt.owner==="__none"?noOwner(i)>0:(ownersOf(i.owner).includes(filt.owner)||subs(i).some(x=>ownersOf(x.owner).includes(filt.owner)))))&&(!filt.ws||i.workstream===filt.ws));
+  const items=all.filter(i=>(!filt.site||i.site===filt.site)&&(!filt.owner||(filt.owner==="__none"?noOwner(i)>0:(ownersOf(i.owner).includes(filt.owner)||subs(i).some(x=>ownersOf(x.owner).includes(filt.owner)))))&&(!filt.ws||i.workstream===filt.ws)&&(!filt.over||isOverdue(i)));
   const open=all.filter(i=>i.status!=="Done"), over=all.filter(isOverdue), soon=stepsDueSoon(), un=unownedSteps(), risks=openRisks(), hi=risks.filter(r=>r.severity==="high");
   const by=["status","owner"].includes(state.groupBy)?state.groupBy:"category", compact=!!state.compact, closed=state.collapsed||[], rd=readiness();
   const wsOrder=allWorkstreams(), cols=by==="status"?STATUSES:wsOrder.filter(w=>items.some(i=>i.workstream===w)).concat(items.some(i=>!i.workstream)?[NOCAT]:[]);
@@ -480,27 +487,16 @@ function vBoard(){
   const shown=weekAll?soon:soon.slice(0,8);
   return `<div class="stack"><h2 class="sr-only">Tracker</h2>
     <div class="sumstrip">
-      <div class="tile0"><b>${open.length}</b><span>Open tasks</span></div>
-      <div class="tile0"><b>${soon.length}</b><span>Steps due in 7 days</span></div>
-      <div class="tile0"><b class="${over.length?"crit":""}">${over.length}</b><span>Overdue</span></div>
+      <button class="tile0" data-act="show-overdue" aria-pressed="${!!filt.over}"><b class="${over.length?"crit":""}">${over.length}</b><span>Overdue</span></button>
       <button class="tile0" data-act="show-unowned" aria-pressed="${filt.owner==="__none"}"><b class="${un.length?"warn":""}">${un.length}</b><span>Need an owner</span></button>
-      <a class="tile0" href="#decisions"><b class="${hi.length?"crit":""}">${risks.length}</b><span>Open risks${hi.length?", "+hi.length+" high":""}</span></a>
-      <div class="tile0"><b>${all.length-open.length}</b><span>Done</span></div>
+      <a class="tile0" href="#decisions"><b class="${hi.length?"crit":""}">${risks.length}</b><span>Open risks${hi.length?", "+hi.length+" high":""}${lateApprovals().length?`, ${plural(lateApprovals().length,"late approval")}`:""}</span></a>
     </div>
-    <div class="duo">
-      <section class="card panel">
-        <div class="row between"><h2>Due This Week</h2><span class="muted sm">${soon.length?`Through ${fmtD(addDays(t,7))} · ${plural(soon.length,"step")}${soon.filter(x=>x.due<t).length?`, ${soon.filter(x=>x.due<t).length} overdue`:""}`:""}</span></div>
+    <section class="card panel">
+        <div class="row between"><h2>Due This Week</h2><span class="muted sm">Through ${fmtD(addDays(t,7))}</span></div>
         ${soon.length?shown.map(x=>`<div class="wk ${x.due<t?"late":""}"><div class="wkd"><small>${x.due<t?"Overdue":dow(x.due)}</small><b>${fmtD(x.due)}</b></div>
           <label class="wkt"><input type="checkbox" id="wk-${x.key.replace(":","-")}" ${x.sub?`data-sub="${x.key}"`:`data-done="${x.key}"`}><span><span class="wtxt">${esc(x.text)}</span><span class="wcat" style="--cat:${catColor(x.cat)}"><span class="cdot"></span>${esc(x.cat)}</span></span></label>
           <span class="wko">${x.owner?who(x.owner):nobody}</span></div>`).join("")+(soon.length>8?`<div class="wkmore"><button class="btn small ghost" data-act="week-all">${weekAll?"Show Fewer":"Show "+(soon.length-8)+" More"}</button></div>`:""):`<p class="muted" style="margin:6px 0 0">Nothing is due in the next seven days.</p>`}
       </section>
-      <section class="card panel">
-        <h2>Needs Attention</h2>
-        ${un.length?`<h3>No Owner Yet · ${un.length}</h3>${un.slice(0,4).map(x=>`<div class="att"><span class="who none"><i aria-hidden="true"></i></span><div><div>${esc(x.text)}</div><div class="muted sm">${esc(x.cat)}${x.due?" · due "+fmtD(x.due):""}</div></div><button class="btn small" data-act="edit-item" data-id="${x.id}">Assign</button></div>`).join("")}${un.length>4?`<button class="btn small ghost" data-act="show-unowned">Show All ${un.length} on the Board</button>`:""}`:`<p class="muted sm" style="margin:0">Every open step has an owner.</p>`}
-        ${lateApprovals().length?`<h3 class="sep">Approvals Late · ${lateApprovals().length}</h3>${lateApprovals().slice(0,3).map(x=>`<div class="att risk"><span class="chip crit">Late</span><div>${esc(x.what)} <span class="muted sm">${x.who?esc(x.who)+" · ":""}needed ${fmtD(x.by)}</span></div></div>`).join("")}<a class="btn small ghost" href="#decisions">Open Approvals</a>`:""}
-        ${riskSummary(true)}
-      </section>
-    </div>
     <div class="boardbar">
       <h2>Tracker</h2>
       <div class="seg" role="group" aria-label="Group tasks by">${[["category","Category"],["status","Status"],["owner","Owner"]].map(g=>`<button data-act="set-group" data-g="${g[0]}" aria-pressed="${by===g[0]}">${g[1]}</button>`).join("")}</div>
@@ -540,9 +536,8 @@ function vDecisions(){
       <div class="row"><input type="text" id="decIn" placeholder="Add a decision" style="flex:1;min-width:220px" aria-label="New decision"><select id="decCat" aria-label="Category" style="width:auto">${opt(cats,cats[0])}</select><button class="btn primary" data-act="add-decision">Add Decision</button></div></div>
     ${names.map(c=>{ const rows=all.filter(n=>c===NS?(!n.category||!cats.includes(n.category)):n.category===c).sort((x,y)=>(!!x.superseded)-(!!y.superseded));
       return `<div class="card"><div class="row between"><div class="cathead" style="--cat:${catColor(c)}"><span class="cdot"></span><h3>${esc(c)}</h3></div><span class="chip">${rows.filter(n=>!n.superseded).length} current</span></div>${(()=>{ const decRow=n=>`<div class="dec ${n.superseded?"sup":""}"><p>${esc(n.text)}${n.superseded?` <span class="chip" style="text-decoration:none">Replaced</span>`:""}</p><span class="chip">${esc((state.meetings.find(m=>m.id===n.meetingId)||{}).label||"")}</span>
-        <select id="dc-${n.id}" data-dcat="${n.id}" aria-label="Category"><option value="">${NS}</option>${opt(cats,n.category)}</select>
-        <select id="da-${n.id}" data-dapp="${n.id}" aria-label="Approval"><option value="">No approval needed</option>${opt(["Waiting on approval","Approved"],n.approval||"")}</select>${n.approval?`<input type="text" id="dp-${n.id}" data-dappr="${n.id}" value="${esc(n.approver||"")}" placeholder="Approver" list="rkPeople" aria-label="Approver" style="width:130px;padding:4px 8px;font-size:.85rem">`:""}${n.approval==="Waiting on approval"?`<label class="f inl needby" for="dn-${n.id}">Needed by<input type="date" id="dn-${n.id}" data-dneed="${n.id}" value="${esc(isoDate(n.needBy))}"></label>`:""}
-        <button class="btn small ghost" data-act="toggle-sup" data-id="${n.id}">${n.superseded?"Restore":"Mark Replaced"}</button><button class="btn small ghost" data-act="del-note" data-id="${n.id}">Remove</button></div>`, cu=rows.filter(n=>!n.superseded), sp=rows.filter(n=>n.superseded), fk="dec-"+c; return cu.map(decRow).join("")+(sp.length?`<details class="fold" data-fold="${esc(fk)}" ${folds.has(fk)?"open":""}><summary class="muted">Show ${plural(sp.length,"replaced decision")}</summary>${sp.map(decRow).join("")}</details>`:""); })()}</div>`; }).join("")||`<div class="card"><p class="muted" style="margin:0">No decisions yet. ${sample?"Claude records them as it reviews each section, or add one above.":"Add one above."}</p></div>`}
+        ${n.approval==="Waiting on approval"?`<span class="chip warn">Waiting on approval</span>`:n.approval==="Approved"?`<span class="chip ok">Approved</span>`:""}${n.approval?`<input type="text" id="dp-${n.id}" data-dappr="${n.id}" value="${esc(n.approver||"")}" placeholder="Approver" list="rkPeople" aria-label="Approver" style="width:130px;padding:4px 8px;font-size:.85rem">`:""}${n.approval==="Waiting on approval"?`<label class="f inl needby" for="dn-${n.id}">Needed by<input type="date" id="dn-${n.id}" data-dneed="${n.id}" value="${esc(isoDate(n.needBy))}"></label>`:""}
+        ${rowMenu("More options for this decision",[mHead("Category"),...cats.map(c=>mBtn(`data-act="dec-cat" data-id="${n.id}" data-c="${esc(c)}"`,esc(c),n.category===c)),...(!n.category||!cats.includes(n.category)?[mBtn(`data-act="dec-cat" data-id="${n.id}" data-c=""`,NS,true)]:[]),"<hr>",mHead("Approval"),...[["","No approval needed"],["Waiting on approval","Needs approval"],["Approved","Approved"]].map(([v,t])=>mBtn(`data-act="dec-app" data-id="${n.id}" data-v="${v}"`,t,(n.approval||"")===v)),"<hr>",mBtn(`data-act="toggle-sup" data-id="${n.id}"`,n.superseded?"Restore as current":"Mark as replaced")])}<button class="btn small ghost" data-act="del-note" data-id="${n.id}">Remove</button></div>`, cu=rows.filter(n=>!n.superseded), sp=rows.filter(n=>n.superseded), fk="dec-"+c; return cu.map(decRow).join("")+(sp.length?`<details class="fold" data-fold="${esc(fk)}" ${folds.has(fk)?"open":""}><summary class="muted">Show ${plural(sp.length,"replaced decision")}</summary>${sp.map(decRow).join("")}</details>`:""); })()}</div>`; }).join("")||`<div class="card"><p class="muted" style="margin:0">No decisions yet. ${sample?"Claude records them as it reviews each section, or add one above.":"Add one above."}</p></div>`}
   </div>`;
 }
 function vRos(){
@@ -557,18 +552,20 @@ function vRos(){
       <div class="row"><input type="text" id="issIn" placeholder="What happened?" style="flex:1;min-width:200px" aria-label="Issue"><button class="btn primary" data-act="add-issue">Log It</button></div>
       <div>${state.issues.slice().reverse().map(x=>`<div class="note"><span class="chip">${esc(x.time)}</span><p>${esc(x.text)}</p><button class="btn small ghost" data-act="del-issue" data-id="${x.id}">Remove</button></div>`).join("")}</div></div></div>`;
   }
-  return `<div class="card stack"><div class="row between"><h2>Run of Show</h2><div class="row">${aiButton("ros",rows.length?"Suggest More With Claude":"Draft With Claude",false)}${rows.length?`<button class="btn" data-act="sort-ros">Sort by Day and Time</button><button class="btn" data-act="toggle-dayof">Day-of Mode</button>`:""}<button class="btn primary" data-act="add-ros">Add Line</button></div></div>
-    <p class="muted" style="margin:0;max-width:65ch">Setup day and event day in order: load-in, AV test, doors, program, teardown. Day-of Mode turns it into a tick-off list with an issues log.</p>
-    ${busy==="ros"?thinking():""}${aiErr?`<div class="err">${esc(aiErr)}</div>`:""}
-    ${rows.length?`<div class="scroll-x"><table class="edit"><thead><tr><th style="width:150px">Day</th><th style="width:120px">Time</th><th style="width:80px">Mins</th><th>What Happens</th><th>Owner</th><th style="width:120px">Site</th><th>Notes</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows.map((r,i)=>`<tr>
-      <td><select id="r-${r.id}-day" data-row="runOfShow" data-i="${i}" data-k="day" aria-label="Day">${opt(ROSDAYS,r.day||"Event day")}</select></td>
+  sortRos();
+  const cols=7, row=(r,i)=>`<tr>
       <td><input type="text" id="r-${r.id}-time" data-row="runOfShow" data-i="${i}" data-k="time" value="${esc(r.time)}" placeholder="Add time" aria-label="Time"></td>
-      <td><input type="text" inputmode="numeric" id="r-${r.id}-dur" data-row="runOfShow" data-i="${i}" data-k="dur" value="${esc(r.dur||"")}" aria-label="Minutes" style="min-width:60px"></td>
+      <td><input type="text" inputmode="numeric" id="r-${r.id}-dur" data-row="runOfShow" data-i="${i}" data-k="dur" value="${esc(r.dur||"")}" aria-label="Minutes" style="min-width:0"></td>
       <td><textarea class="rkta nl" rows="1" id="r-${r.id}-item" data-row="runOfShow" data-i="${i}" data-k="item" aria-label="What happens">${esc(r.item)}</textarea></td>
       <td><input type="text" id="r-${r.id}-owner" data-row="runOfShow" data-i="${i}" data-k="owner" value="${esc(r.owner)}" list="peopleList" aria-label="Owner"></td>
       <td><select id="r-${r.id}-site" data-row="runOfShow" data-i="${i}" data-k="site" aria-label="Site"><option value=""></option>${opt(SITES,r.site)}</select></td>
       <td><textarea class="rkta nl" rows="1" id="r-${r.id}-notes" data-row="runOfShow" data-i="${i}" data-k="notes" aria-label="Notes">${esc(r.notes)}</textarea></td>
-      <td><div class="row" style="flex-wrap:nowrap;gap:2px"><button class="btn small ghost" data-act="move-ros" data-i="${i}" data-dir="-1" ${i===0?"disabled":""} aria-label="Move up">Up</button><button class="btn small ghost" data-act="move-ros" data-i="${i}" data-dir="1" ${i===rows.length-1?"disabled":""} aria-label="Move down">Down</button><button class="btn small ghost" data-act="del-row" data-list="runOfShow" data-i="${i}">Remove</button></div></td></tr>`).join("")}</tbody></table></div><datalist id="peopleList">${people().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`:`<p class="muted" style="margin:0">Nothing scheduled yet.</p>`}
+      <td><div class="row" style="flex-wrap:nowrap;gap:2px">${rowMenu("More options for this line",[mHead("Move to"),...ROSDAYS.map(d=>mBtn(`data-act="ros-day" data-i="${i}" data-day="${esc(d)}"`,esc(d),(r.day||"Event day")===d))])}<button class="btn small ghost" data-act="del-row" data-list="runOfShow" data-i="${i}">Remove</button></div></td></tr>`;
+  const days=ROSDAYS.map(d=>({d,list:rows.map((r,i)=>({r,i})).filter(x=>(x.r.day||"Event day")===d)}));
+  return `<div class="card stack"><div class="row between"><h2>Run of Show</h2><div class="row">${aiButton("ros",rows.length?"Suggest More With Claude":"Draft With Claude",false)}${rows.length?`<button class="btn" data-act="toggle-dayof">Day-of Mode</button>`:`<button class="btn primary" data-act="add-ros" data-day="Event day">Add Line</button>`}</div></div>
+    <p class="muted" style="margin:0;max-width:65ch">Lines stay in time order under each day: load-in, AV test, doors, program, teardown. Day-of Mode turns it into a tick-off list with an issues log.</p>
+    ${busy==="ros"?thinking():""}${aiErr?`<div class="err">${esc(aiErr)}</div>`:""}
+    ${rows.length?`<div class="scroll-x"><table class="edit"><thead><tr><th>Time</th><th>Mins</th><th>What Happens</th><th>Owner</th><th>Site</th><th>Notes</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${days.map(g=>`<tr><td class="rosday" colspan="${cols}"><div class="row between"><h3>${esc(g.d)} <span class="chip">${plural(g.list.length,"line")}</span></h3><button class="btn small" data-act="add-ros" data-day="${esc(g.d)}">Add Line</button></div></td></tr>${g.list.map(x=>row(x.r,x.i)).join("")||`<tr><td class="rosnone" colspan="${cols}">Nothing on this day yet.</td></tr>`}`).join("")}</tbody></table></div><datalist id="peopleList">${people().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`:`<p class="muted" style="margin:0">Nothing scheduled yet.</p>`}
   </div>`;
 }
 function budgetSum(){
@@ -577,20 +574,19 @@ function budgetSum(){
 }
 function vBudget(){
   const QS=["Quote requested","Quote received","Sent for approval","Approved","Declined"];
-  return `<div class="stack"><div class="card stack"><div class="row between"><div><h2>Budget and Quotes</h2><p class="muted" style="margin:4px 0 0;max-width:70ch">Enter each vendor price including tax. The service fee is calculated on that price and shown on its own line. It is on by default.</p></div>
-      <label class="f" for="bgTarget" style="min-width:200px">Budget for this event<input type="text" inputmode="decimal" id="bgTarget" data-bgtarget value="${esc(state.budgetTarget)}" placeholder="15000"></label></div>
+  return `<div class="stack"><div class="card stack"><div class="row between"><div><h2>Budget and Quotes</h2><p class="muted" style="margin:4px 0 0;max-width:70ch">Enter each vendor price including tax. The service fee is added to every quote; a quote can skip it or use its own rate from its menu. Approved quotes keep the rate they were approved with.</p></div>
+      <div class="row" style="align-items:flex-end"><label class="f" for="bgTarget" style="min-width:200px">Budget for this event<input type="text" inputmode="decimal" id="bgTarget" data-bgtarget value="${esc(state.budgetTarget)}" placeholder="15000"></label><label class="f" for="feePct" style="width:120px">Service fee %<input type="text" inputmode="decimal" id="feePct" data-feepct value="${esc(state.feePct)}" placeholder="10"></label></div></div>
       <hr class="rule"><div class="sum" id="bgSum">${budgetSum()}</div></div>
     <div class="card stack"><div class="row between"><h2>Quotes</h2><button class="btn primary" data-act="add-quote">Add Quote</button></div>
-    ${state.quotes.length?`<div class="scroll-x"><table class="edit bgt"><thead><tr><th>Vendor</th><th>What For</th><th>Site</th><th>Price Incl. Tax</th><th>Service Fee</th><th>Total</th><th>Status</th><th>Approver and Date Needed</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${state.quotes.map((q,i)=>{ const c=quoteCalc(q); return `<tr class="${q.status==="Declined"?"dim":""}">
+    ${state.quotes.length?`<div class="scroll-x"><table class="edit bgt"><thead><tr><th>Vendor</th><th>What For</th><th>Site</th><th>Price Incl. Tax</th><th>Total With Fee</th><th>Status</th><th>Approver and Date Needed</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${state.quotes.map((q,i)=>{ const c=quoteCalc(q); return `<tr class="${q.status==="Declined"?"dim":""}">
       <td><input type="text" id="qt-${q.id}-vendor" data-row="quotes" data-i="${i}" data-k="vendor" value="${esc(q.vendor)}" list="bgPeople" aria-label="Vendor"></td>
       <td><textarea class="rkta nl" rows="1" id="qt-${q.id}-desc" data-row="quotes" data-i="${i}" data-k="desc" aria-label="What for">${esc(q.desc)}</textarea></td>
       <td><select id="qt-${q.id}-site" data-row="quotes" data-i="${i}" data-k="site" aria-label="Site"><option value=""></option>${opt(SITES,q.site)}</select></td>
       <td><input type="text" inputmode="decimal" id="qt-${q.id}-amount" data-row="quotes" data-i="${i}" data-k="amount" value="${esc(q.amount)}" aria-label="Price including tax"></td>
-      <td><span class="fee"><input type="checkbox" id="qt-${q.id}-iwg" data-row="quotes" data-i="${i}" data-k="iwg" ${q.iwg?"checked":""} aria-label="Apply service fee"><input type="text" inputmode="decimal" id="qt-${q.id}-iwgPct" data-row="quotes" data-i="${i}" data-k="iwgPct" value="${esc(q.iwgPct)}" aria-label="Service fee percent">%</span></td>
-      <td><span class="money" id="bt-${q.id}">${usd(c.total)}</span></td>
+      <td><span class="money" id="bt-${q.id}">${usd(c.total)}</span>${q.feeMode==="custom"?`<span class="fee qfee"><input type="text" inputmode="decimal" id="qt-${q.id}-iwgPct" data-row="quotes" data-i="${i}" data-k="iwgPct" value="${esc(q.iwgPct)}" aria-label="Service fee percent for this quote">% fee</span>`:`<span class="muted sm qfee" id="bf-${q.id}">${q.feeMode==="none"?"No fee":feeOf(q)+"% fee"}</span>`}</td>
       <td><select id="qt-${q.id}-status" data-row="quotes" data-i="${i}" data-k="status" aria-label="Status">${opt(QS,q.status)}</select></td>
       <td><div class="apr"><input type="text" id="qt-${q.id}-approver" data-row="quotes" data-i="${i}" data-k="approver" value="${esc(q.approver)}" list="bgPeople" placeholder="Approver" aria-label="Approver"><input type="date" id="qt-${q.id}-needBy" data-row="quotes" data-i="${i}" data-k="needBy" value="${esc(isoDate(q.needBy))}" aria-label="Approval needed by">${q.status==="Sent for approval"?(!isoDate(q.needBy)?`<span class="chip warn">No date</span>`:q.needBy<todayISO()?`<span class="chip crit">Late</span>`:""):""}</div></td>
-      <td><button class="btn small ghost" data-act="del-row" data-list="quotes" data-i="${i}">Remove</button></td></tr>`; }).join("")}</tbody></table></div><datalist id="bgPeople">${people().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`:`<p class="muted" style="margin:0">No quotes yet.</p>`}</div></div>`;
+      <td><div class="row" style="flex-wrap:nowrap;gap:2px">${rowMenu("More options for this quote",[mHead("Service fee"),mBtn(`data-act="q-fee" data-i="${i}" data-m=""`,`Event rate (${esc(state.feePct||"0")}%)`,!q.feeMode),mBtn(`data-act="q-fee" data-i="${i}" data-m="custom"`,"Its own rate",q.feeMode==="custom"),mBtn(`data-act="q-fee" data-i="${i}" data-m="none"`,"No fee",q.feeMode==="none")])}<button class="btn small ghost" data-act="del-row" data-list="quotes" data-i="${i}">Remove</button></div></td></tr>`; }).join("")}</tbody></table></div><datalist id="bgPeople">${people().map(p=>`<option value="${esc(p)}">`).join("")}</datalist>`:`<p class="muted" style="margin:0">No quotes yet.</p>`}</div></div>`;
 }
 function vExport(){
   const r=state.recap;
@@ -1340,7 +1336,7 @@ function sheets(){
     {name:"By Owner",widths:[24,60,46,12,14],head:["Owner","Open Step","Part Of","Site","Due Date"],rows:(()=>{ const m=ownerSteps(liveItems()); return Object.keys(m).sort((a,b)=>(a||"zzz").localeCompare(b||"zzz")).flatMap(o=>m[o].map(x=>[o||"No owner",x.text,x.parent,x.site,fmtDate(x.due)])); })()},
     {name:"Risks",widths:[80,12,22,14,60,22],head:["Risk","Severity","Owner","Status","Mitigation Or Next Step","Raised"],rows:state.risks.slice().sort((a,b)=>((a.status==="Closed")-(b.status==="Closed"))||((a.severity==="high"?0:1)-(b.severity==="high"?0:1))).map(r=>[r.text,r.severity==="high"?"High":"Medium",r.owner,r.status,r.mitigation,meetingName(r.meetingId)])},
     {name:"Change Log",widths:[14,24,90,22],head:["Date","Call","What Changed","Source"],rows:state.changes.map(c=>[fmtDate(c.date),meetingName(c.meetingId),c.text,c.source==="manual"?"Recorded on the call":c.source==="answer"?"Edited answer":"Found by Claude"])},
-    {name:"Run of Show",widths:[16,14,8,56,22,12,44,8],head:["Day","Time","Mins","What Happens","Owner","Site","Notes","Done"],rows:state.runOfShow.map(r=>[r.day||"Event day",r.time,r.dur||"",r.item,r.owner,r.site,r.notes,r.done?"Yes":""])},
+    {name:"Run of Show",widths:[16,14,8,56,22,12,44,8],head:["Day","Time","Mins","What Happens","Owner","Site","Notes","Done"],rows:sortRos().map(r=>[r.day||"Event day",r.time,r.dur||"",r.item,r.owner,r.site,r.notes,r.done?"Yes":""])},
     {name:"Budget",widths:[26,40,12,16,14,16,20,20,18],head:["Vendor","What For","Site","Price Incl. Tax","Service Fee","Total To Client","Status","Approver","Approval Needed By"],rows:state.quotes.map(q=>{ const c=quoteCalc(q); return [q.vendor,q.desc,q.site,c.amt,c.iwg,c.total,q.status,q.approver,isoDate(q.needBy)?fmtDate(q.needBy):""]; }).concat(state.quotes.length?[(()=>{ const t=budgetTotals(); return ["Total (excluding declined)","","",t.amt,t.iwg,t.total,"","",""]; })()].concat(num(state.budgetTarget)?[["Budget","","","","",num(state.budgetTarget),"","",""]]:[]):[])},
     {name:"Issues Log",widths:[14,12,90],head:["Date","Time","Issue"],rows:state.issues.map(x=>[fmtDate(x.date),x.time,x.text])},
     {name:"Contacts",widths:[26,28,36,12,34],head:["Name","Company Or Team","Role In This Event","Site","Email Or Phone"],rows:state.contacts.map(c=>[c.name,c.org,c.role,c.site,c.reach])},
@@ -1408,8 +1404,7 @@ document.addEventListener("click",e=>{
   else if(act==="transcript")checkTranscript();
   else if(act==="ros")draftRos();
   else if(act==="open-changes")openChanges();
-  else if(act==="add-quote"){ const q={id:uid(),vendor:"",desc:"",site:"",amount:"",iwg:true,iwgPct:"10",status:"Quote requested",approver:""}; state.quotes.push(q); touch(); render(); const el=document.getElementById("qt-"+q.id+"-vendor"); if(el)el.focus(); }
-  else if(act==="sort-ros"){ withUndo("Run of show sorted.",()=>{ state.runOfShow.sort((x,y)=>(ROSDAYS.indexOf(x.day||"Event day")-ROSDAYS.indexOf(y.day||"Event day"))||(tmin(x.time)-tmin(y.time))); }); }
+  else if(act==="add-quote"){ const q={id:uid(),vendor:"",desc:"",site:"",amount:"",status:"Quote requested",approver:""}; state.quotes.push(q); touch(); render(); const el=document.getElementById("qt-"+q.id+"-vendor"); if(el)el.focus(); }
   else if(act==="toggle-dayof"){ dayOf=!dayOf; render(); window.scrollTo(0,0); }
   else if(act==="add-issue"){ const el=$("#issIn"), t=el.value.trim(); if(!t)return; state.issues.push({id:uid(),time:new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}),date:todayISO(),text:t}); el.value=""; touch(); render(); const x=$("#issIn"); if(x)x.focus(); }
   else if(act==="del-issue")withUndo("Issue removed.",()=>{ state.issues=state.issues.filter(x=>x.id!==id); });
@@ -1427,8 +1422,12 @@ document.addEventListener("click",e=>{
   else if(act==="week-all"){ weekAll=!weekAll; render(); }
   else if(act==="toggle-compact"){ state.compact=!state.compact; touch(); render(); }
   else if(act==="toggle-col"){ const c=a.dataset.c, arr=state.collapsed||[]; state.collapsed=arr.includes(c)?arr.filter(x=>x!==c):arr.concat([c]); touch(); render(); }
+  else if(act==="q-fee"){ const q=state.quotes[+a.dataset.i]; if(q){ const m=a.dataset.m; if(m)q.feeMode=m; else delete q.feeMode; if(m==="custom"&&!q.iwgPct)q.iwgPct=state.feePct||"10"; touch(); render(); if(m==="custom"){ const el=document.getElementById("qt-"+q.id+"-iwgPct"); if(el){ el.focus(); el.select(); } } } }
+  else if(act==="show-overdue"){ filt.over=!filt.over; render(); }
   else if(act==="show-unowned"){ filt.owner=filt.owner==="__none"?"":"__none"; render(); }
   else if(act==="add-decision"){ const el=$("#decIn"), t=el.value.trim(); if(!t)return; addDecision({text:t,category:$("#decCat").value},curMeeting(),"manual"); el.value=""; touch(); render(); const x=$("#decIn"); if(x)x.focus(); }
+  else if(act==="dec-cat"){ const n=state.notes.find(x=>x.id===id); if(n){ n.category=a.dataset.c||""; touch(); render(); toast(a.dataset.c?"Moved to "+a.dataset.c+".":"Moved to Not sorted yet."); } }
+  else if(act==="dec-app"){ const n=state.notes.find(x=>x.id===id); if(n){ n.approval=a.dataset.v||""; const set=n.approval==="Waiting on approval"&&!isoDate(n.needBy); if(set)n.needBy=defNeed(); touch(); render(); if(set)toast("Needed by "+fmtD(n.needBy)+". Change the date if it should be sooner."); } }
   else if(act==="toggle-sup"){ const n=state.notes.find(x=>x.id===id); if(n){ n.superseded=!n.superseded; touch(); render(); } }
   else if(act==="add-ds"){ draftSubs.push({id:uid(),text:"",owner:"",due:"",done:false}); drawSubs(); const el=document.getElementById("ds-"+(draftSubs.length-1)+"-text"); if(el)el.focus(); }
   else if(act==="del-ds"){ draftSubs.splice(+a.dataset.i,1); drawSubs(); }
@@ -1470,9 +1469,9 @@ document.addEventListener("click",e=>{
   else if(act==="close-dlg")$("#dlg").close();
   else if(act==="new-meeting")withUndo("Follow-up call started.",()=>{ const m={id:uid(),date:todayISO(),label:"Follow-up "+state.meetings.length}; state.meetings.push(m); state.currentMeeting=m.id; state.stepKey=""; state.items.forEach(i=>{ delete i.isNew; delete i.updated; }); });
   else if(act==="add-contact"){ const c={id:uid(),name:"",org:"",role:"",site:"",reach:""}; state.contacts.push(c); touch(); render(); const el=document.getElementById("c-"+c.id+"-name"); if(el)el.focus(); }
-  else if(act==="add-ros"){ const r={id:uid(),day:"Event day",dur:"",time:"",item:"",owner:"",site:"",notes:""}; state.runOfShow.push(r); touch(); render(); const el=document.getElementById("r-"+r.id+"-time"); if(el)el.focus(); }
+  else if(act==="add-ros"){ const r={id:uid(),day:ROSDAYS.includes(a.dataset.day)?a.dataset.day:"Event day",dur:"",time:"",item:"",owner:"",site:"",notes:""}; state.runOfShow.push(r); touch(); render(); const el=document.getElementById("r-"+r.id+"-time"); if(el)el.focus(); }
   else if(act==="del-row"){ const list=a.dataset.list, i=+a.dataset.i; withUndo("Line removed.",()=>{ state[list].splice(i,1); }); }
-  else if(act==="move-ros"){ const i=+a.dataset.i, j=i+ +a.dataset.dir, r=state.runOfShow; if(j<0||j>=r.length)return; const t=r[i]; r[i]=r[j]; r[j]=t; touch(); render(); }
+  else if(act==="ros-day"){ const r=state.runOfShow[+a.dataset.i]; if(r&&ROSDAYS.includes(a.dataset.day)){ r.day=a.dataset.day; touch(); render(); toast("Moved to "+a.dataset.day+"."); } }
   else if(act==="xlsx")exportXlsx();
   else if(act==="copy"){ const el=document.getElementById(id); if(!el)return; const done=()=>{a.textContent="Copied"; setTimeout(()=>{a.textContent="Copy"},1500)}; try{ navigator.clipboard.writeText(el.value).then(done,()=>{el.select()}); }catch(x){ el.select(); } }
 });
@@ -1489,12 +1488,13 @@ document.addEventListener("input",e=>{
   else if(t.dataset.filenote){ const f=state.files.find(x=>x.id===t.dataset.filenote); if(f){ f.note=t.value; touch(); } }
   else if(t.dataset.fp){ const f=state.files.find(x=>x.id===t.dataset.fp); if(f){ f[t.dataset.k]=t.value; touch(); document.querySelectorAll(`[data-fplabel="${f.id}"]`).forEach(b=>b.setAttribute("aria-label",planAria(f))); } }
   else if("bgtarget" in t.dataset){ state.budgetTarget=t.value; touch(); recalc(); }
+  else if("feepct" in t.dataset){ let kept=0; state.quotes.forEach(q=>{ if(q.status==="Approved"&&!q.feeMode){ q.feeMode="custom"; q.iwgPct=state.feePct; kept++; } }); state.feePct=t.value; touch(); recalc(); if(kept){ render(); const el=document.getElementById("feePct"); if(el){ el.focus(); const n=el.value.length; el.setSelectionRange(n,n); } toast(plural(kept,"approved quote")+" kept at the rate it was approved with."); } } /* approved totals never move */
   else if(t.dataset.dappr){ const n=state.notes.find(x=>x.id===t.dataset.dappr); if(n){ n.approver=t.value; touch(); } }
   else if(t.dataset.dneed){ const n=state.notes.find(x=>x.id===t.dataset.dneed); if(n){ n.needBy=t.value; touch(); } }
   else if(t.id==="q"){ searchQ=t.value; render(); }
   else if("transcript" in t.dataset){ transcript=t.value; }
 });
-function recalc(){ const b=document.getElementById("bgSum"); if(b)b.innerHTML=budgetSum(); state.quotes.forEach(q=>{ const el=document.getElementById("bt-"+q.id); if(el)el.textContent=usd(quoteCalc(q).total); }); }
+function recalc(){ const b=document.getElementById("bgSum"); if(b)b.innerHTML=budgetSum(); state.quotes.forEach(q=>{ const el=document.getElementById("bt-"+q.id); if(el)el.textContent=usd(quoteCalc(q).total); const f=document.getElementById("bf-"+q.id); if(f&&!q.feeMode)f.textContent=feeOf(q)+"% fee"; }); }
 document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.row&&t.type==="checkbox"){ const r=state[t.dataset.row][+t.dataset.i]; if(r){ r[t.dataset.k]=t.checked; touch(); recalc(); } return; }
@@ -1502,7 +1502,6 @@ document.addEventListener("change",e=>{
   if("lessonsok" in t.dataset){ state.lessonsApproved=t.checked; touch(); return; }
   if("daypick" in t.dataset){ dayPick=t.value; render(); return; }
   if("daysite" in t.dataset){ daySite=t.value; render(); return; }
-  if(t.dataset.dapp){ const n=state.notes.find(x=>x.id===t.dataset.dapp); if(n){ n.approval=t.value; const set=n.approval==="Waiting on approval"&&!isoDate(n.needBy); if(set)n.needBy=defNeed(); touch(); render(); if(set)toast("Needed by "+fmtD(n.needBy)+". Change the date if it should be sooner."); } return; }
   if(t.dataset.row==="quotes"&&t.dataset.k==="status"){ const q=state.quotes[+t.dataset.i], set=q&&q.status==="Sent for approval"&&!isoDate(q.needBy); if(set){ q.needBy=defNeed(); touch(); } render(); if(set)toast("Approval needed by "+fmtD(q.needBy)+". Change the date if it should be sooner."); return; }
   if(t.dataset.site){ const s=t.dataset.site, arr=state.brief.sites; if(t.checked&&!arr.includes(s))arr.push(s); if(!t.checked)state.brief.sites=arr.filter(x=>x!==s); touch(); render(); }
   else if(t.dataset.brief){ renderHeader(); }
@@ -1517,7 +1516,6 @@ document.addEventListener("change",e=>{
   else if(t.id==="fpUp"){ const fs=[...(t.files||[])]; t.value=""; if(assets)(async()=>{ for(const f of fs)await attachPlan(f); })(); }
   else if(t.id==="bkFile"){ const f=t.files&&t.files[0]; if(f){ const rd=new FileReader(); rd.onload=()=>{ let d=null; try{ d=JSON.parse(String(rd.result)); }catch(e){} openRestore(async()=>d&&(d.state||d),"the file "+f.name); }; rd.readAsText(f); } t.value=""; }
   else if(t.dataset.done){ const i=state.items.find(x=>x.id===t.dataset.done); if(i){ i.status=t.checked?"Done":"Not Started"; touch(); render(); } }
-  else if(t.dataset.dcat){ const n=state.notes.find(x=>x.id===t.dataset.dcat); if(n){ n.category=t.value; touch(); render(); } }
   else if("meetsel" in t.dataset){ state.currentMeeting=t.value; state.stepKey=""; touch(); render(); }
 });
 document.addEventListener("focusin",e=>{ const t=e.target; if(t&&t.dataset&&t.dataset.q){ const q=state.questions.find(x=>x.id===t.dataset.q); if(q)orig.set(q.id,{answer:q.answer||"",answeredIn:q.answeredIn||""}); } });
@@ -1548,6 +1546,15 @@ document.addEventListener("dragend",()=>{ dragId=null; document.querySelectorAll
 window.addEventListener("beforeunload",()=>{ if(dirty)flush(); });
 boot();
 
+/* row "More" menus open in the top layer so table scroll areas and glass cards never clip them */
+function placeMenu(d){ const p=d.querySelector(".menu-pop"); if(!p)return; if(p.showPopover&&!p.matches(":popover-open")){ try{ p.showPopover(); }catch(e){} } const r=d.querySelector("summary").getBoundingClientRect(); p.style.left="0px"; p.style.top="0px"; const w=p.offsetWidth, h=p.offsetHeight; let x=Math.min(r.right-w,innerWidth-w-12), y=r.bottom+6; if(x<12)x=12; if(y+h>innerHeight-12)y=Math.max(12,r.top-h-6); p.style.left=x+"px"; p.style.top=y+"px"; }
+function closeMenus(except){ document.querySelectorAll("details.rmenu[open]").forEach(d=>{ if(d!==except)d.open=false; }); }
+document.addEventListener("toggle",e=>{ const d=e.target; if(!(d instanceof HTMLDetailsElement)||!d.classList.contains("rmenu"))return; const p=d.querySelector(".menu-pop");
+  if(d.open){ closeMenus(d); placeMenu(d); const f=p&&p.querySelector("button,input"); if(f)f.focus({preventScroll:true}); } else if(p&&p.hidePopover&&p.matches(":popover-open")){ try{ p.hidePopover(); }catch(e){} } },true);
+document.addEventListener("click",e=>{ document.querySelectorAll("details.rmenu[open]").forEach(d=>{ if(!d.contains(e.target))d.open=false; }); });
+document.addEventListener("keydown",e=>{ if(e.key!=="Escape")return; const d=document.querySelector("details.rmenu[open]"); if(d){ d.open=false; const s=d.querySelector("summary"); if(s)s.focus(); e.stopPropagation(); } },true);
+const followMenus=()=>document.querySelectorAll("details.rmenu[open]").forEach(d=>{ const r=d.querySelector("summary").getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight)d.open=false; else placeMenu(d); }); /* an open menu stays with its row while the page scrolls */
+addEventListener("scroll",followMenus,true); addEventListener("resize",followMenus);
 document.addEventListener("toggle",e=>{ if(e.target&&e.target.dataset&&e.target.dataset.fold){ e.target.open?folds.add(e.target.dataset.fold):folds.delete(e.target.dataset.fold); } if(e.target&&e.target.id==="bkCard")bkOpen=e.target.open; },true);
 
 /* v6.9: risk text boxes grow to show all their text where the browser cannot size them itself */
