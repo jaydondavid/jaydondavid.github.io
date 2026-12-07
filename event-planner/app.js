@@ -121,7 +121,7 @@ window.addEventListener("hashchange",()=>{route();render();window.scrollTo(0,0);
 
 /* ---------- toast and undo ---------- */
 let toastTimer=null, undoFn=null;
-function toast(msg,undo){ $("#toastMsg").textContent=msg; undoFn=undo||null; $("#toastUndo").style.display=undo?"":"none"; $("#toast").classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{$("#toast").classList.remove("show");undoFn=null;},undo?9000:6000); }
+function toast(msg,undo,label){ $("#toastMsg").textContent=msg; undoFn=undo||null; $("#toastUndo").textContent=label||"Undo"; $("#toastUndo").style.display=undo?"":"none"; $("#toast").classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{$("#toast").classList.remove("show");undoFn=null;},undo?9000:6000); }
 $("#toastUndo").addEventListener("click",()=>{ if(undoFn){ const f=undoFn; undoFn=null; $("#toast").classList.remove("show"); f(); } });
 function withUndo(msg,fn){ const snap=JSON.stringify(state); fn(); touch(); render(); toast(msg,()=>{ state=JSON.parse(snap); touch(); render(); }); }
 
@@ -146,7 +146,7 @@ function clearTags(){ state.items.forEach(i=>{ delete i.isNew; delete i.updated;
 const ans=q=>(q.answer||"").trim()!=="";
 function allWorkstreams(){ const s=new Set(state.workstreams); state.items.forEach(i=>i.workstream&&s.add(i.workstream)); return [...s]; }
 const ownersOf=o=>String(o||"").split(/\s*(?:,|&|\/|\band\b)\s*/i).map(x=>x.trim()).filter(Boolean);
-function people(){ const s=new Set(); state.contacts.forEach(c=>c.name&&s.add(c.name)); state.items.forEach(i=>{ ownersOf(i.owner).forEach(o=>s.add(o)); (i.subtasks||[]).forEach(x=>ownersOf(x.owner).forEach(o=>s.add(o))); }); return [...s].sort(); }
+function people(){ const s=new Set(); state.contacts.forEach(c=>c.name&&s.add(c.name)); if(s.size)return [...s].sort(); /* owners are picked from Contacts, so a typo never becomes a suggestion */ state.items.forEach(i=>{ ownersOf(i.owner).forEach(o=>s.add(o)); (i.subtasks||[]).forEach(x=>ownersOf(x.owner).forEach(o=>s.add(o))); }); return [...s].sort(); }
 const num=v=>{ const n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,"")); return isFinite(n)?n:0; };
 const usd=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
 const usd0=n=>n.toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
@@ -308,12 +308,13 @@ function vBrief(){
       ${state.questions.length?`<a class="btn" href="#meeting">Go to the Meeting</a>`:""}`:`<a class="btn primary" href="#meeting">Go to the Meeting</a>
       <a class="btn" href="#contacts">Add Contacts and Vendors</a>`}
       ${aiErr?`<span class="err">${esc(aiErr)}</span>`:""}</div></div>
-  ${tpl?`<div class="card stack" style="grid-column:1"><h2>Start From a Past Event</h2><p class="muted" style="margin:0;max-width:65ch">Load a template saved from an earlier event. It brings in that event's questions, tasks, run of show and contacts, with due dates moved to fit this event's date.</p><div class="row"><label class="btn" for="tplFile" style="cursor:pointer">Load a Template File<input type="file" id="tplFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>${!state.brief.date?`<span class="muted sm">Set the event date first so due dates can be worked out.</span>`:""}</div></div>`:""}
+  ${tpl?`<div class="card stack" style="grid-column:1"><h2>Start From a Past Event</h2><p class="muted" style="margin:0;max-width:65ch">Load the file saved from an earlier event's Wrap-Up. It brings in that event's questions, tasks, run of show, contacts and lessons, with due dates moved to fit this event's date.</p><div class="row"><label class="btn" for="tplFile" style="cursor:pointer">Load a Template File<input type="file" id="tplFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>${!state.brief.date?`<span class="muted sm">Set the event date first so due dates can be worked out.</span>`:""}</div></div>`:""}
   ${plansCard()}
   ${showFiles?`<div class="card stack" style="grid-column:1"><div class="row between"><div><h2>Files</h2><p class="muted" style="margin:4px 0 0">Quotes, event orders and other documents. Images, PDFs, video, and text or CSV files up to 20 MB each.</p></div>${assets?`<label class="btn" for="fileUp" style="cursor:pointer">Attach a File<input type="file" id="fileUp" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,video/mp4,video/webm,.csv,.txt,.md,.json" style="position:absolute;width:1px;height:1px;opacity:0"></label>`:""}</div>
     ${!assets?`<p class="muted sm" style="margin:0">Attachments are off in this demo.</p>`:""}${fileErr?`<div class="err" role="alert">${esc(fileErr)}</div>`:""}
     <div>${state.files.filter(f=>!f.plan).map(f=>`<div class="note"><p>${downloads?`<button type="button" class="linkbtn" data-act="file-dl" data-id="${f.id}" aria-label="Download ${esc(f.name)}" title="Download">${esc(f.name)}</button>`:`<span>${esc(f.name)}</span>`} <span class="muted sm">${fmtSize(f.size)}, added ${fmtDate(f.date)}</span></p><input type="text" id="fl-${f.id}" data-filenote="${f.id}" value="${esc(f.note||"")}" placeholder="What it is" aria-label="Note" style="width:220px;padding:5px 9px;font-size:.9rem">${isPlanType(f)&&assets?`<button class="btn small ghost" data-act="fp-plan" data-id="${f.id}">Use as Floor Plan</button>`:""}<button class="btn small ghost" data-act="del-file" data-id="${f.id}">Delete</button></div>`).join("")||(assets?`<p class="muted sm" style="margin:0">Nothing attached.</p>`:"")}</div></div>`:""}
-  <aside class="pass" id="pass" aria-label="Event summary" style="--rows:span ${1+(tpl?1:0)+(plansCard()?1:0)+(showFiles?1:0)}">${passHTML()}</aside></div>`;
+  ${state.pastLessons?`<details class="card hc" style="grid-column:1" ${folds.has("past")?"open":""} data-fold="past"><summary><h2 class="hcT">Lessons From a Past Event</h2></summary><div class="stack"><pre class="pastl">${esc(state.pastLessons)}</pre><div class="row"><button class="btn small ghost" data-act="clear-past">Remove These Lessons</button></div></div></details>`:""}
+  <aside class="pass" id="pass" aria-label="Event summary" style="--rows:span ${1+(tpl?1:0)+(state.pastLessons?1:0)+(plansCard()?1:0)+(showFiles?1:0)}">${passHTML()}</aside></div>`;
 }
 function passHTML(){
   const b=state.brief, d=b.date?daysBetween(todayISO(),b.date):null, p=b.date?b.date.split("-"):null;
@@ -384,7 +385,7 @@ function vMeeting(){
         ${busy==="changes"?thinking():""}${state.lastUpdate&&state.lastUpdate.length?`<div class="prop"><strong>What Claude updated last time</strong><ul style="margin:6px 0 0;padding-left:20px">${state.lastUpdate.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`:""}
         <h3>${sample?"Or log a single change yourself":"Log a change"}</h3>
         <div class="row"><input type="text" id="chgIn" placeholder="What changed? For example: café capacity is now 140, was 100" style="flex:1;min-width:220px" aria-label="What changed"><button class="btn" data-act="add-change">Add Change</button></div>
-        <div>${mine.map(c=>`<div class="note"><p>${esc(c.text)}</p>${c.source!=="manual"?`<span class="chip gold">${c.source==="answer"?"From an edited answer":"Found by Claude"}</span>`:""}<button class="btn small ghost" data-act="del-change" data-id="${c.id}">Remove</button></div>`).join("")||`<p class="muted sm" style="margin:8px 0 0">No changes recorded on this call yet.</p>`}</div>
+        <div>${mine.map(c=>`<div class="note"><p>${esc(c.text)}</p>${c.source!=="manual"?`<span class="chip gold">${c.source==="answer"?"From an edited answer":c.source==="field"?"Logged automatically":"Found by Claude"}</span>`:""}<button class="btn small ghost" data-act="del-change" data-id="${c.id}">Remove</button></div>`).join("")||`<p class="muted sm" style="margin:8px 0 0">No changes recorded on this call yet.</p>`}</div>
         ${prev.length?`<details><summary class="muted">Changes from earlier calls (${prev.length})</summary>${prev.map(c=>`<div class="note"><p>${esc(c.text)}</p><span class="chip">${esc(meetingName(c.meetingId))}</span></div>`).join("")}</details>`:""}</div>`;
     } else if(cur.type==="items"){
       const openItems=liveItems().filter(i=>i.status!=="Done");
@@ -602,8 +603,6 @@ function vExport(){
         <div class="stack"><div class="row between"><h3>Professional and Concise</h3><button class="btn small" data-act="copy" data-id="r-concise">Copy</button></div><textarea id="r-concise" data-recap="concise">${esc(r.concise)}</textarea></div>
         <div class="stack"><div class="row between"><h3>More Detailed</h3><button class="btn small" data-act="copy" data-id="r-detailed">Copy</button></div><textarea id="r-detailed" data-recap="detailed">${esc(r.detailed)}</textarea></div>
       </div>`:`<p class="muted" style="margin:0">Claude drafts two versions from this call's answers, decisions and action items.</p>`}</div>
-    <div class="card stack"><h2>Reuse This Event</h2><p class="muted" style="margin:0;max-width:65ch">Save the questions, tasks, run of show and contacts as a template. On a new event, load it from the Event Brief tab and the due dates shift to the new event date. Answers, decisions and notes are not included.</p>
-      <div class="row">${downloads?`<button class="btn" data-act="template">Download as a Template</button>`:`<span class="muted sm">Downloads are not available in this view.</span>`}</div></div>
     <details class="card hc" id="bkCard" ${bkOpen?"open":""}><summary><h2 class="hcT">Backup, Restore and Start Over</h2></summary><div class="stack">
       <p class="muted" style="margin:0;max-width:65ch">A restore point is kept automatically for each day you open this event, up to ten. You can also save a backup file.</p>
       <div class="row">${downloads?`<button class="btn" data-act="backup">Download a Backup File</button>`:""}<label class="btn" for="bkFile" style="cursor:pointer">Restore From a Backup File<input type="file" id="bkFile" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label></div>
@@ -625,7 +624,10 @@ ${sample||state.lessons||playbook.text?`
       ${state.lessons!==undefined&&state.lessons!==""?`<textarea id="lsText" data-lessons style="min-height:220px" aria-label="Lessons from this event">${esc(state.lessons)}</textarea>
       <label class="sub" style="font-size:1rem"><input type="checkbox" id="lsOk" data-lessonsok ${state.lessonsApproved?"checked":""}><span>These lessons are correct and ready to add to the playbook</span></label>`:""}
       <details><summary class="muted">${playbook.text?"What Claude has learned so far"+(playbook.updatedAt?", updated "+esc(fmtDate(playbook.updatedAt.slice(0,10))):""):"The playbook is empty for this event"}${playbook.text.length>PB_MAX?` <span class="chip crit pbflag">Too long</span>`:playbook.text.length>PB_MAX-1500?` <span class="chip warn pbflag">Nearly full</span>`:""}</summary>${playbook.text?`<p class="sm pbsize" style="margin:12px 0 0">${playbook.text.length>PB_MAX?`<span class="chip crit">Too long</span> Claude reads the first ${PB_MAX.toLocaleString("en-US")} characters. The last ${(playbook.text.length-PB_MAX).toLocaleString("en-US")} are not seen. Ask Claude in a chat to shorten the playbook.`:playbook.text.length>PB_MAX-1500?`<span class="chip warn">Nearly full</span> ${playbook.text.length.toLocaleString("en-US")} of ${PB_MAX.toLocaleString("en-US")} characters Claude can read. Ask Claude in a chat to tighten it before adding more.`:`<span class="muted">${playbook.text.length.toLocaleString("en-US")} of ${PB_MAX.toLocaleString("en-US")} characters Claude can read.</span>`}</p><pre style="white-space:pre-wrap;font-family:inherit;font-size:.95rem;margin:12px 0 0">${esc(playbook.text)}</pre>`:`<p class="muted sm">Nothing has been learned yet, or this copy was made before the playbook existed. Ask Claude in a chat to update this event's planner.</p>`}</details></div>
-`:""}  </div>`;
+`:""}
+    <div class="card stack"><h2>Save for Next Time</h2><p class="muted" style="margin:0;max-width:65ch">One file carries this event forward: its questions, tasks, run of show and contacts, plus what to change next time${sample?" and the lessons once you tick them as correct":""}. On a new event, load it from the Event Brief under Start From a Past Event. Due dates shift to the new date. Answers, decisions and notes stay with this event.</p>
+      <div class="row">${downloads?`<button class="btn" data-act="template">Download for Next Time</button>`:`<span class="muted sm">Downloads are not available in this view.</span>`}</div></div>
+  </div>`;
 }
 
 /* ---------- dialogs ---------- */
@@ -712,7 +714,11 @@ CONTACTS AND VENDORS: ${JSON.stringify(state.contacts.map(c=>({name:c.name,org:c
 ${eventDate()?"DAYS UNTIL THE EVENT: "+daysBetween(todayISO(),eventDate()):""}
 BUDGET (from the Budget tab): ${budgetForClaude()}
 RUN OF SHOW: ${state.runOfShow.length?JSON.stringify(state.runOfShow.map(r=>({day:r.day||"Event day",time:r.time,length:r.dur||"",item:r.item,owner:r.owner,site:r.site}))):"none drafted yet"}
-${playbook.text?`EVENT PLAYBOOK, built from earlier events. Use it to ask sharper questions, set realistic lead times, name the usual owners and spot known risks. Where today's brief, answers or notes differ, they win:
+${state.pastLessons?`LESSONS CARRIED FROM A PAST EVENT (the planner loaded these; use them like the playbook, and today's facts win):
+"""
+${String(state.pastLessons).slice(0,6000)}
+"""
+`:""}${playbook.text?`EVENT PLAYBOOK, built from earlier events. Use it to ask sharper questions, set realistic lead times, name the usual owners and spot known risks. Where today's brief, answers or notes differ, they win:
 """
 ${playbook.text.slice(0,PB_MAX)}
 """`:""}
@@ -1010,16 +1016,18 @@ function makeTemplate(){ const e=eventDate(), off=d=>e&&okDate(d)?daysBetween(e,
     questions:state.questions.filter(q=>q.section!==FU).map(q=>({section:q.section,text:q.text})),
     tasks:liveItems().map(i=>({task:i.task,why:i.why,owner:i.owner,site:i.site,workstream:i.workstream,priority:i.priority,offset:off(i.due),subtasks:subs(i).map(x=>({text:x.text,owner:x.owner,offset:off(x.due)}))})),
     runOfShow:state.runOfShow.map(r=>({day:r.day||"Event day",time:r.time,dur:r.dur||"",item:r.item,owner:r.owner,site:r.site,notes:r.notes})),
-    contacts:state.contacts.map(c=>({name:c.name,org:c.org,role:c.role,site:c.site,reach:c.reach}))}; }
+    contacts:state.contacts.map(c=>({name:c.name,org:c.org,role:c.role,site:c.site,reach:c.reach})),
+    lessons:[state.wrap.change?"What to change next time: "+state.wrap.change:"",state.lessonsApproved&&state.lessons?state.lessons:""].filter(Boolean).join("\n\n")}; }
 function loadTemplate(t){
   if(!t||t.app!=="event-planner-template"){ toast("That file is not an Event Planner template."); return; }
   const e=eventDate(), due=o=>e&&typeof o==="number"?addDays(e,o):"";
-  withUndo("Template loaded"+(t.from?" from "+t.from:"")+"."+(e?"":" No event date is set, so due dates were left blank."),()=>{
+  withUndo("Loaded"+(t.from?" from "+t.from:" the past event")+"."+(e?"":" No event date is set, so due dates were left blank."),()=>{
     (t.questions||[]).forEach(q=>{ if(q&&q.text)state.questions.push({id:uid(),section:q.section||"General",text:String(q.text),answer:"",status:"open",source:"template",createdIn:state.currentMeeting,answeredIn:""}); });
     (t.tasks||[]).forEach(a=>{ if(a&&a.task)state.items.push({id:uid(),task:String(a.task),why:a.why||"",owner:a.owner||"",site:SITES.includes(a.site)?a.site:"",workstream:a.workstream||"",priority:PRIORITIES.includes(a.priority)?a.priority:"Medium",due:due(a.offset),status:"Not Started",notes:"",subtasks:(a.subtasks||[]).filter(x=>x&&x.text).map(x=>({id:uid(),text:String(x.text),owner:x.owner||"",due:due(x.offset),done:false}))}); });
     (t.runOfShow||[]).forEach(r=>{ if(r&&r.item)state.runOfShow.push({id:uid(),day:ROSDAYS.includes(r.day)?r.day:"Event day",time:r.time||"",dur:r.dur||"",item:String(r.item),owner:r.owner||"",site:SITES.includes(r.site)?r.site:"",notes:r.notes||""}); });
     (t.contacts||[]).forEach(c=>{ if(c&&c.name&&!state.contacts.some(x=>x.name===c.name))state.contacts.push({id:uid(),name:String(c.name),org:c.org||"",role:c.role||"",site:c.site||"",reach:c.reach||""}); });
     (t.workstreams||[]).forEach(w=>{ if(w&&!state.workstreams.includes(w))state.workstreams.push(String(w)); });
+    if(t.lessons){ const head="From "+(t.from||"a past event")+":\n"+String(t.lessons); state.pastLessons=state.pastLessons?state.pastLessons+"\n\n"+head:head; }
     state.contactsMoved=true; state.stepKey="";
   });
 }
@@ -1335,7 +1343,7 @@ function sheets(){
     {name:"Action Items",widths:[46,46,20,12,18,11,14,19,50],head:["Action Item","What It Is For","Owner","Site","Workstream","Priority","Due Date","Status","Notes"],items:true,rows:liveItems().slice().sort((x,y)=>(x.workstream||"zz").localeCompare(y.workstream||"zz")||order(x)-order(y)||(x.due||"9999").localeCompare(y.due||"9999")).flatMap(i=>[{cells:[i.task,i.why,i.owner,i.site,i.workstream,i.priority,fmtDate(i.due),i.status,i.notes],status:i.status,overdue:isOverdue(i),parent:subs(i).length>0}].concat(subs(i).map(x=>({cells:["      - "+x.text,"",x.owner,"","","",fmtDate(x.due),x.done?"Done":"Open",""],status:x.done?"Done":"Not Started",overdue:!x.done&&x.due&&x.due<todayISO(),sub:true}))))},
     {name:"By Owner",widths:[24,60,46,12,14],head:["Owner","Open Step","Part Of","Site","Due Date"],rows:(()=>{ const m=ownerSteps(liveItems()); return Object.keys(m).sort((a,b)=>(a||"zzz").localeCompare(b||"zzz")).flatMap(o=>m[o].map(x=>[o||"No owner",x.text,x.parent,x.site,fmtDate(x.due)])); })()},
     {name:"Risks",widths:[80,12,22,14,60,22],head:["Risk","Severity","Owner","Status","Mitigation Or Next Step","Raised"],rows:state.risks.slice().sort((a,b)=>((a.status==="Closed")-(b.status==="Closed"))||((a.severity==="high"?0:1)-(b.severity==="high"?0:1))).map(r=>[r.text,r.severity==="high"?"High":"Medium",r.owner,r.status,r.mitigation,meetingName(r.meetingId)])},
-    {name:"Change Log",widths:[14,24,90,22],head:["Date","Call","What Changed","Source"],rows:state.changes.map(c=>[fmtDate(c.date),meetingName(c.meetingId),c.text,c.source==="manual"?"Recorded on the call":c.source==="answer"?"Edited answer":"Found by Claude"])},
+    {name:"Change Log",widths:[14,24,90,22],head:["Date","Call","What Changed","Source"],rows:state.changes.map(c=>[fmtDate(c.date),meetingName(c.meetingId),c.text,c.source==="manual"?"Recorded on the call":c.source==="answer"?"Edited answer":c.source==="field"?"Logged automatically":"Found by Claude"])},
     {name:"Run of Show",widths:[16,14,8,56,22,12,44,8],head:["Day","Time","Mins","What Happens","Owner","Site","Notes","Done"],rows:sortRos().map(r=>[r.day||"Event day",r.time,r.dur||"",r.item,r.owner,r.site,r.notes,r.done?"Yes":""])},
     {name:"Budget",widths:[26,40,12,16,14,16,20,20,18],head:["Vendor","What For","Site","Price Incl. Tax","Service Fee","Total To Client","Status","Approver","Approval Needed By"],rows:state.quotes.map(q=>{ const c=quoteCalc(q); return [q.vendor,q.desc,q.site,c.amt,c.iwg,c.total,q.status,q.approver,isoDate(q.needBy)?fmtDate(q.needBy):""]; }).concat(state.quotes.length?[(()=>{ const t=budgetTotals(); return ["Total (excluding declined)","","",t.amt,t.iwg,t.total,"","",""]; })()].concat(num(state.budgetTarget)?[["Budget","","","","",num(state.budgetTarget),"","",""]]:[]):[])},
     {name:"Issues Log",widths:[14,12,90],head:["Date","Time","Issue"],rows:state.issues.map(x=>[fmtDate(x.date),x.time,x.text])},
@@ -1423,6 +1431,7 @@ document.addEventListener("click",e=>{
   else if(act==="toggle-compact"){ state.compact=!state.compact; touch(); render(); }
   else if(act==="toggle-col"){ const c=a.dataset.c, arr=state.collapsed||[]; state.collapsed=arr.includes(c)?arr.filter(x=>x!==c):arr.concat([c]); touch(); render(); }
   else if(act==="q-fee"){ const q=state.quotes[+a.dataset.i]; if(q){ const m=a.dataset.m; if(m)q.feeMode=m; else delete q.feeMode; if(m==="custom"&&!q.iwgPct)q.iwgPct=state.feePct||"10"; touch(); render(); if(m==="custom"){ const el=document.getElementById("qt-"+q.id+"-iwgPct"); if(el){ el.focus(); el.select(); } } } }
+  else if(act==="clear-past"){ withUndo("Lessons removed.",()=>{ state.pastLessons=""; }); }
   else if(act==="show-overdue"){ filt.over=!filt.over; render(); }
   else if(act==="show-unowned"){ filt.owner=filt.owner==="__none"?"":"__none"; render(); }
   else if(act==="add-decision"){ const el=$("#decIn"), t=el.value.trim(); if(!t)return; addDecision({text:t,category:$("#decCat").value},curMeeting(),"manual"); el.value=""; touch(); render(); const x=$("#decIn"); if(x)x.focus(); }
@@ -1546,6 +1555,33 @@ document.addEventListener("dragend",()=>{ dragId=null; document.querySelectorAll
 window.addEventListener("beforeunload",()=>{ if(dirty)flush(); });
 boot();
 
+/* change log: edits to the facts everyone planned around are logged on their own, so the log and the fields never disagree */
+const TRACKED={date:["Event date",v=>fmtDate(v)],time:["Event time"],headcount:["Expected headcount"],type:["Event type"]};
+function logField(key,label,from,to){ from=String(from||"").trim(); to=String(to||"").trim(); if(!from||from===to)return;
+  const ex=state.changes.find(c=>c.source==="field"&&c.key===key&&c.meetingId===state.currentMeeting), orig=ex?ex.from:from;
+  if(ex&&orig===to){ state.changes=state.changes.filter(c=>c!==ex); }
+  else{ const text=`${label} changed from ${orig} to ${to||"blank"}.`; if(ex){ ex.text=text; ex.date=todayISO(); } else state.changes.push({id:uid(),text,meetingId:state.currentMeeting,date:todayISO(),source:"field",key,from:orig}); }
+  touch(); }
+const trackOf=t=>{ if(!t||!t.dataset)return null; const d=t.dataset;
+  if(d.brief&&TRACKED[d.brief]){ const [l,f]=TRACKED[d.brief]; return {key:"brief."+d.brief,label:l,fmt:f||(v=>v),old:()=>state.brief[d.brief]}; }
+  if("bgtarget" in d)return {key:"budget",label:"Event budget",fmt:v=>v&&num(v)?usd0(num(v)):v,old:()=>state.budgetTarget};
+  if("feepct" in d)return {key:"fee",label:"Service fee",fmt:v=>v?v+"%":v,old:()=>state.feePct};
+  if(d.row==="quotes"&&(d.k==="amount"||d.k==="status")){ const q=state.quotes[+d.i]; if(!q)return null; const nm=(q.vendor||"Vendor")+" quote"+(q.desc?" ("+q.desc+")":"");
+    return d.k==="amount"?{key:"q."+q.id+".amount",label:nm+" price",fmt:v=>v&&num(v)?usd(num(v)):v,old:()=>q.amount}:{key:"q."+q.id+".status",label:nm+" status",fmt:v=>v,old:()=>q.status}; }
+  return null; };
+document.addEventListener("input",e=>{ const t=e.target, k=trackOf(t); if(k&&t.dataset.was===undefined)t.dataset.was=String(k.old()||""); },true); /* runs before the field is saved, so it still sees the old value */
+document.addEventListener("change",e=>{ const t=e.target;
+  if(t&&t.dataset&&t.dataset.site){ const before=state.brief.sites.join(", "); setTimeout(()=>logField("brief.sites","Sites",before,state.brief.sites.join(", ")),0); return; }
+  const k=trackOf(t); if(!k||t.dataset.was===undefined)return; const was=t.dataset.was; delete t.dataset.was; logField(k.key,k.label,k.fmt(was),k.fmt(t.value)); },true);
+/* owner check: names that match a contact take the contact's spelling; a new name offers to add the contact */
+const OWNER_LISTS=["rkPeople","peopleList","bgPeople","ownList"];
+function checkOwner(t){ if(!t||t.tagName!=="INPUT"||!OWNER_LISTS.includes(t.getAttribute("list"))||t.dataset.k==="vendor")return;
+  const names=ownersOf(t.value); if(!names.length||!state.contacts.some(c=>c.name))return;
+  const key=x=>x.toLowerCase().replace(/\s+/g," ").trim(), byKey={}; state.contacts.forEach(c=>{ if(c.name)byKey[key(c.name)]=c.name; });
+  let v=t.value; const unknown=[]; names.forEach(n=>{ const c=byKey[key(n)]; if(c){ if(c!==n)v=v.replace(n,c); } else unknown.push(n); });
+  if(v!==t.value){ t.value=v; t.dispatchEvent(new Event("input",{bubbles:true})); }
+  if(unknown.length)toast((unknown.length>1?unknown.join(" and ")+" are":unknown[0]+" is")+" not in Contacts yet.",()=>{ unknown.forEach(n=>state.contacts.push({id:uid(),name:n,org:"",role:"",site:"",reach:""})); touch(); render(); toast("Added to Contacts: "+unknown.join(", ")+"."); },"Add to Contacts"); }
+document.addEventListener("change",e=>checkOwner(e.target),true);
 /* row "More" menus open in the top layer so table scroll areas and glass cards never clip them */
 function placeMenu(d){ const p=d.querySelector(".menu-pop"); if(!p)return; if(p.showPopover&&!p.matches(":popover-open")){ try{ p.showPopover(); }catch(e){} } const r=d.querySelector("summary").getBoundingClientRect(); p.style.left="0px"; p.style.top="0px"; const w=p.offsetWidth, h=p.offsetHeight; let x=Math.min(r.right-w,innerWidth-w-12), y=r.bottom+6; if(x<12)x=12; if(y+h>innerHeight-12)y=Math.max(12,r.top-h-6); p.style.left=x+"px"; p.style.top=y+"px"; }
 function closeMenus(except){ document.querySelectorAll("details.rmenu[open]").forEach(d=>{ if(d!==except)d.open=false; }); }

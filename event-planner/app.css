@@ -50,7 +50,7 @@ input[type=search]{max-width:46vw;background:var(--surface) url("data:image/svg+
 input[type=search]::placeholder{color:var(--muted)}
 
 /* ---------- event header ---------- */
-.mast{display:flex;flex-wrap:wrap;gap:22px 36px;align-items:flex-end;justify-content:space-between;padding:26px 0 24px}
+.mast{display:flex;flex-wrap:wrap;gap:22px 36px;align-items:flex-end;justify-content:space-between}
 .ev{flex:1;min-width:260px}
 .over{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .over .pill{font-size:.8rem}
@@ -69,9 +69,6 @@ input[type=search]::placeholder{color:var(--muted)}
 .medal.ringm>div{display:flex;flex-direction:column}
 .ring .rt{fill:none;stroke-width:7}
 .ring .rv{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dasharray .5s}
-body:not([data-tab="action-items"]):not([data-tab="meeting"]) .mast{padding:20px 0 18px}
-body:not([data-tab="action-items"]):not([data-tab="meeting"]) h1{font-size:clamp(1.7rem,2.6vw,2.2rem)}
-body:not([data-tab="action-items"]):not([data-tab="meeting"]) .medal b{font-size:2.2rem}
 /* timeline */
 .tl{overflow-x:auto;margin:0 -8px;padding:0 8px 4px}
 .tlin{position:relative;height:108px;min-width:720px;margin:0 10px}
@@ -142,7 +139,7 @@ textarea{resize:vertical}
 .checks{display:flex;flex-wrap:wrap;gap:8px}
 .checks label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);padding:9px 14px;cursor:pointer}
 .checks label:hover{border-color:color-mix(in srgb,var(--line) 60%,var(--ink) 40%)}
-.checks input,.subrow input[type=checkbox],.sub input,.wkt input,.fee input[type=checkbox],.dayof .line input{accent-color:var(--accent)}
+.checks input,.subrow input[type=checkbox],.sub input,.wkt input,.dayof .line input{accent-color:var(--accent)}
 
 /* ---------- event brief ---------- */
 .briefgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
@@ -321,14 +318,12 @@ body.thinking-on #pill{display:flex}
   .shell{flex-direction:column}
   .rail{overflow:visible}
   .evcard,.railfill,.railclaude{display:none}
-  nav.tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
+  nav.tabs{flex-direction:row;scrollbar-width:none;min-width:0;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
   nav.tabs::-webkit-scrollbar{display:none}
-  nav.tabs a{white-space:nowrap}
   .status span:last-child{display:none}
   .topbar{position:static}
   .crumbs{display:none}
   .navtools,input[type=search]{max-width:none}
-  .mast{padding:16px 0 14px;gap:14px}
   .medal{padding:0 16px}.ring{width:44px;height:44px}
   .tile0{padding:12px 14px;min-height:72px}
   .q{padding:18px}.q .qt{font-size:1.2rem}.wko{grid-column:2}.pass{position:static}.dayof .tm{min-width:80px;font-size:1.15rem}
@@ -379,8 +374,6 @@ input[type=search]:focus{outline:none}
 /* event header: an extra-large rounded primary container */
 header.top .wrap{padding:0 32px}
 .over .live{border-radius:8px}
-.medal b{font-size:3.5rem}
-.medal.ringm b{font-size:2.25rem}
 #evCall input[type=text],#evCall input[type=date],#evCall select{background:transparent;border-color:var(--band-line);color:var(--band-ink);border-radius:4px}
 #evCall input:focus,#evCall select:focus{border-color:var(--band-ink);box-shadow:inset 0 0 0 1px var(--band-ink)}
 #evCall select option{color:var(--md-sys-color-on-surface);background:var(--md-sys-color-surface)}
@@ -425,7 +418,6 @@ th{color:var(--md-sys-color-on-surface-variant)}
 @media (max-width:900px){
   header.top .wrap{padding:0 18px}
   input[type=search]{width:100%}
-  .medal b{font-size:2.4rem}.medal.ringm b{font-size:1.6rem}
 }
 /* fixes after first look */
 body[data-tab="action-items"] header.top .wrap{padding-bottom:28px}
@@ -434,7 +426,6 @@ body[data-tab="action-items"] header.top .wrap{padding-bottom:28px}
 
 /* ================= rail, content sheet and hero: layout ================= */
 :root[data-theme="dark"]{--ok:#93d7a5;--ok-soft:#1d4f2c;--on-ok-soft:#c3efcd}
-h1{font-size:clamp(2.4rem,4.2vw,3.5rem)}
 .boardbar h2,.sechead h2{font-size:2rem}
 /* shape change on press */
 
@@ -443,11 +434,11 @@ h1{font-size:clamp(2.4rem,4.2vw,3.5rem)}
 .evcard{padding:4px 0 0;justify-content:center}
 .evtxt{display:none}
 nav.tabs{align-items:stretch}
-nav.tabs a{flex-direction:column;justify-content:flex-start;gap:4px;padding:0 4px;color:var(--md-sys-color-on-surface-variant);font-size:.75rem;text-align:center}
+nav.tabs a{flex-direction:column;justify-content:flex-start;gap:4px;color:var(--md-sys-color-on-surface-variant);font-size:.75rem;text-align:center}
 nav.tabs a:hover,nav.tabs a:active{box-shadow:none}
-nav.tabs a .lbl{flex:none;line-height:1.25}
+nav.tabs a .lbl{flex:none}
 nav.tabs a .ms-i{width:56px;height:32px;line-height:32px;text-align:center}
-nav.tabs a .n{position:absolute;top:-4px;left:calc(50% + 6px);min-width:16px;padding:0 4px;border-radius:8px;background:var(--md-sys-color-error);color:var(--md-sys-color-on-error);line-height:16px;font-weight:600;text-align:center}
+nav.tabs a .n{position:absolute;top:-4px;left:calc(50% + 6px);background:var(--md-sys-color-error);color:var(--md-sys-color-on-error);font-weight:600;text-align:center}
 nav.tabs a .n.live{left:calc(50% + 2px)}
 /* ---- content sheet ---- */
 .topbar{gap:16px}
@@ -475,13 +466,12 @@ header.top::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%2
 label.sub{min-height:32px;align-items:center;padding:4px 0}
 .nextbox label.sub{align-items:flex-start;padding-top:6px}
 .stsel{min-height:32px!important}
-.fee input[type=checkbox],.checks input,.sub input,.wkt input{accent-color:var(--md-sys-color-primary)}
+.checks input,.sub input,.wkt input{accent-color:var(--md-sys-color-primary)}
 .tl:focus-visible{border-radius:12px}
 /* ---- phone ---- */
 @media (max-width:900px){
-  .rail{flex:none;flex-direction:row;padding:6px 8px;gap:8px;z-index:7}
-  nav.tabs{gap:2px}
-  nav.tabs a{min-width:72px;min-height:60px;padding-top:4px}
+  .rail{flex:none;flex-direction:row;gap:8px;z-index:7}
+  nav.tabs a{min-height:60px}
   .content{min-height:0}
 }
 
@@ -903,13 +893,9 @@ nav.tabs a[aria-current="page"] .ms-i.sfi.dual svg+svg{display:block}
 .checks input{width:18px;height:18px;border-radius:5.5px}
 .wkt input:hover,.sub input:hover,.subrow input[type=checkbox]:hover,.dayof .line input:hover,.checks input:hover{border-color:var(--blue-fill)}
 .wkt input:checked,.sub input:checked,.subrow input[type=checkbox]:checked,.dayof .line input:checked,.checks input:checked{background-color:var(--blue-fill);border-color:var(--blue-fill);background-image:var(--lg-check)}
-/* on and off choices: switches */
-.fee input[type=checkbox]{-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;width:40px;min-width:40px;max-width:40px;height:24px;min-height:0;flex:none;border-radius:12px;cursor:pointer;background-color:var(--fill2);background-image:radial-gradient(circle at center,#fff 9.5px,rgba(0,0,0,.14) 10px,transparent 11px);background-repeat:no-repeat;background-size:24px 24px;background-position:0 0;transition:background-position .2s cubic-bezier(.3,.8,.3,1),background-color .2s}
-.fee input[type=checkbox]:checked{background-color:var(--lg-green);background-position:16px 0}
 /* pop-up menus: the up-and-down chevron */
 select{-webkit-appearance:none;appearance:none;padding-right:32px!important;background-image:var(--lg-chev)!important;background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:9px 14px!important}
 .stsel{padding:2px 28px 2px 10px!important;background-position:right 9px center!important;background-size:8px 12px!important}
-@media (prefers-reduced-motion:reduce){.fee input[type=checkbox]{transition:none}}
 
 nav.tabs a[aria-current="page"],nav.tabs a[aria-current="page"] .ms-i{color:var(--md-sys-color-on-secondary-container)}
 /* sidebar: a list with icon and label on one line, like a Mac sidebar */
@@ -1078,3 +1064,4 @@ details.fold[open]>summary{margin-bottom:8px}
 /* phones: a note's text takes its own line before it gets squeezed into a sliver; day headings stay in view while the table scrolls sideways */
 @media (max-width:600px){.note p{flex:1 1 14rem}}
 td.rosday>.row{position:sticky;left:0;width:min(100%,calc(100vw - 96px))}
+pre.pastl{white-space:pre-wrap;font:inherit;margin:0;max-width:70ch}
