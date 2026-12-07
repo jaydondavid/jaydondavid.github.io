@@ -115,11 +115,6 @@
         { id: "r3", text: "Reception food at the north office would be set up in the viewing room during the session.", severity: "medium", owner: "Elena Park", status: "Open", mitigation: "", meetingId: "m2", date: d(-2) },
         { id: "r4", text: "The budget was not approved.", severity: "medium", owner: "Marcus Lee", status: "Closed", mitigation: "Marcus approved $12,000.", meetingId: "m1", date: d(-9) }
       ],
-      rooms: [
-        { id: "rm1", site: "HQ", room: "Main training room", capacity: "180", expected: "180", catering: "Reception in the café after" },
-        { id: "rm2", site: "HQ", room: "Café (overflow)", capacity: "60", expected: "40", catering: "Coffee, pastries, fruit" },
-        { id: "rm3", site: "NTH", room: "Large conference room", capacity: "90", expected: "90", catering: "Coffee, pastries, fruit" }
-      ],
       quotes: [
         { id: "qt1", vendor: "Production team", desc: "Cameras, audio, stream and Q&A form", site: "HQ", amount: "6400", status: "Approved", approver: "Marcus Lee", iwg: true, iwgPct: "10", abm: false, abmPct: "10" },
         { id: "qt2", vendor: "Catering partner", desc: "Reception for 220, main office", site: "HQ", amount: "2420", status: "Sent for approval", approver: "Marcus Lee", iwg: true, iwgPct: "10", abm: false, abmPct: "10" },

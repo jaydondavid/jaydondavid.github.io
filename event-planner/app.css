@@ -1057,3 +1057,8 @@ details.mlog table{margin-top:8px}
   #hero .mast{padding:14px 0 12px;gap:12px}
   #hero .medal b{font-size:1.8rem}
 }
+
+/* folded lists: closed risks, replaced decisions */
+details.fold{margin-top:12px}
+details.fold>summary{cursor:pointer;font-size:.9rem;padding:4px 0}
+details.fold[open]>summary{margin-bottom:8px}
