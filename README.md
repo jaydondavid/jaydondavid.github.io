@@ -5,7 +5,7 @@ Personal portfolio of Jaydon David, Multi-Site Workplace Manager. Live site: htt
 ## What's here
 
 - **Home page** (`index.html`): background, how I build tools with AI, and how to reach me.
-- **GEMBA Walk Inspector demo** (`gemba-walk/`): a floor-walk tool for office operations. Pin issues on the floor plan, tick four required safety checks, and get a report with open issues by owner and average days to fix. Exports to Excel and PNG, or copies a summary for email.
+- **SiteSweep demo** (`gemba-walk/`): Walk the floor. Pin the issue. Send the report. A GEMBA walk tool for office operations. Pin issues on the floor plan, tick four required safety checks, and get a report with open issues by owner and average days to fix. Exports to Excel and PNG, or copies a summary for email.
 - **Floor Plan Markup demo** (`floor-plan/`): clean up a floor plan and mark it up for an event or a facilities project with tables, zones, pins, symbols and measurements. Exports PDF and PNG files that reopen fully editable. AI clean-up runs inside Claude, so it is off in this public demo.
 
 ## Notes
