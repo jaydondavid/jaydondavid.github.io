@@ -90,7 +90,7 @@
 
   /* build scene (scroll-driven) */
   .build { display: none; position: relative; background: var(--mist); }
-  .js .build { display: block; height: 520vh; }
+  .js .build { display: block; height: 640vh; }
   .js .build.still { height: auto; }
   .build-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
   .still .build-stage { position: relative; min-height: 620px; }
@@ -120,7 +120,15 @@
   .b-label span { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); letter-spacing: -0.01em; }
   .b-team { position: absolute; left: 0; top: 0; font-size: 15px; color: var(--muted); letter-spacing: -0.01em; white-space: nowrap; opacity: 0; }
   .b-heads { position: absolute; left: 0; right: 0; top: calc(52px + 5vh); display: grid; padding: 0 22px; text-align: center; pointer-events: none; }
-  .b-head { grid-area: 1 / 1; opacity: 0; }
+  .b-head { grid-area: 1 / 1; align-self: start; opacity: 0; }
+  .b-head .b-sub { margin: 14px auto 0; max-width: 30em; font-size: clamp(17px, 2vw, 21px); line-height: 1.38; font-weight: 500; letter-spacing: -0.015em; color: var(--muted); }
+  .b-new .b-blank { position: absolute; inset: 18px; border: 5px dashed #c7c7cc; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding-bottom: 170px; text-align: center; }
+  .b-new strong { font-family: var(--display); font-size: 66px; line-height: 1.1; font-weight: 700; letter-spacing: -0.035em; color: var(--ink); }
+  .b-new span { font-size: 36px; color: var(--muted); letter-spacing: -0.02em; }
+  .b-spark { width: 150px; height: 150px; margin-bottom: 10px; animation: b-spark 6s ease-in-out infinite; }
+  @keyframes b-spark { 0%, 100% { transform: rotate(0) scale(1); } 50% { transform: rotate(45deg) scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) { .b-spark { animation: none; } }
+  .b-cta { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; }
   .b-head span { display: block; margin-bottom: 8px; font-size: 17px; font-weight: 600; color: var(--blue); letter-spacing: -0.01em; }
   .b-head p { margin: 0 auto; max-width: 15em; font-family: var(--display); font-size: clamp(32px, 5vw, 56px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; color: var(--ink); }
   @media (max-width: 640px) { .b-note { font-size: 13px; padding: 8px 12px 9px; } .b-av em { font-size: 13px; } .b-label strong { font-size: 20px; } }
@@ -218,6 +226,10 @@
   <div class="build-stage">
     <div class="b-scene" aria-hidden="true">
       <div class="b-card b-two"><i class="b-sh-c"></i><div class="b-img"><img src="img/fp-editor.jpg" alt="" decoding="async"></div></div>
+      <div class="b-card b-new"><i class="b-sh-c"></i><div class="b-blank">
+        <svg class="b-spark" viewBox="0 0 100 100"><defs><linearGradient id="bspk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#a259ff"/></linearGradient></defs><path fill="url(#bspk)" d="M50 2C53 32 68 47 98 50C68 53 53 68 50 98C47 68 32 53 2 50C32 47 47 32 50 2Z"/></svg>
+        <strong>Your team's tool</strong><span>Built with AI, around how you work</span>
+      </div></div>
       <div class="b-card b-one"><i class="b-sh-t"></i><i class="b-sh-c"></i><div class="b-img">
         <img class="b-plan" src="img/plan.jpg" alt="" decoding="async">
         <i class="b-cover"></i>
@@ -245,7 +257,9 @@
       <div class="b-head"><span>One big sheet</span><p>We lay it all out together.</p></div>
       <div class="b-head"><span>Their feedback</span><p>Every note shapes what gets built.</p></div>
       <div class="b-head"><span>The tools</span><p>Then it becomes the tools they use every day.</p></div>
+      <div class="b-head"><span>Your team</span><p>What could I build for your team?</p><div class="b-sub">I use AI to turn slow, manual work into simple tools. Less time on reports and spreadsheets, more time with your people.</div></div>
     </div>
+    <div class="b-cta"><a class="pill" href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">Connect on LinkedIn</a></div>
   </div>
 </section>
 
@@ -356,6 +370,6 @@
   dlg.querySelector('.x').addEventListener('click', function () { dlg.close(); });
 })();
 </script>
-<script src="js/build-scene.js?v=2" defer></script>
+<script src="js/build-scene.js?v=3" defer></script>
 </body>
 </html>

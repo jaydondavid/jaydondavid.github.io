@@ -16,6 +16,7 @@
   var notes = toArr(sec.querySelectorAll('.b-note'));
   var labels = toArr(sec.querySelectorAll('.b-label'));
   var team = sec.querySelector('.b-team');
+  var c3 = sec.querySelector('.b-new'), cta = sec.querySelector('.b-cta');
   var ov = sec.querySelector('.b-ov');
   var mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
@@ -71,8 +72,10 @@
 
     // final layout of the two tool cards, under the headline
     var hb = 0;
-    heads.forEach(function (h) { var b = h.getBoundingClientRect(); hb = Math.max(hb, b.bottom - r.top); });
+    heads.slice(0, 4).forEach(function (h) { var b = h.getBoundingClientRect(); hb = Math.max(hb, b.bottom - r.top); });
     var top = hb + (portrait ? 22 : 40), cw, ch;
+    var top5 = heads[4].getBoundingClientRect().bottom - r.top + (portrait ? 22 : 36);
+    var ctaH = cta.offsetHeight, ctaW = cta.offsetWidth;
     if (!portrait) {
       var gap = 28;
       cw = Math.min(560, (W - 80 - gap) / 2);
@@ -92,6 +95,27 @@
       L.lab = [[W / 2, top + ch + 8], [W / 2, top + 2 * ch + lab + 18]];
       L.teamY = top + 2 * ch + 2 * lab + 22;
     }
+    // last beat: the two tools step aside for a third, empty one
+    if (!portrait) {
+      var g5 = 24, cw5 = Math.min(420, (W - 80 - 2 * g5) / 3);
+      cw5 = Math.min(cw5, (H - top5 - 70 - 16 - ctaH - 60) * CW / CH);
+      var ch5 = cw5 * CH / CW, y5 = top5 + ch5 / 2, s5 = cw5 / CW;
+      L.c1b = { x: W / 2 - cw5 - g5, y: y5, s: s5, th: 0 };
+      L.c2b = { x: W / 2, y: y5, s: s5, th: 0 };
+      L.c3 = { x: W / 2 + cw5 + g5, y: y5, s: s5, th: 0 };
+      L.lab5 = [[L.c1b.x, top5 + ch5 + 14], [L.c2b.x, top5 + ch5 + 14]];
+      L.ctaY = top5 + ch5 + 86;
+    } else {
+      var cw3 = Math.min(W - 40, 440), ch3 = cw3 * CH / CW;
+      if (ch3 + 40 + ctaH > H - top5 - 16) { ch3 = H - top5 - 16 - 40 - ctaH; cw3 = ch3 * CW / CH; }
+      L.c1b = { x: L.card1.x, y: L.card1.y - 80, s: L.card1.s * 0.9, th: 0 };
+      L.c2b = { x: L.card2.x, y: L.card2.y - 80, s: L.card2.s * 0.9, th: 0 };
+      L.c3 = { x: W / 2, y: top5 + ch3 / 2, s: cw3 / CW, th: 0 };
+      L.lab5 = [[L.lab[0][0], L.lab[0][1] - 80], [L.lab[1][0], L.lab[1][1] - 80]];
+      L.ctaY = top5 + ch3 + 28;
+    }
+    L.ctaX = W / 2 - ctaW / 2;
+    L.row5 = avs.map(function (a, i) { return [L.c3.x + (i - 2) * 30, L.c3.y + CH * L.c3.s * 0.25]; });
     noteSize = notes.map(function (n) { return [n.offsetWidth, n.offsetHeight]; });
     labelSize = labels.map(function (n) { return [n.offsetWidth, n.offsetHeight]; });
     teamW = team.offsetWidth;
@@ -113,19 +137,25 @@
   }
 
   /* ---------- one frame ---------- */
-  function render(p) {
+  function render(P) {
+    // the story runs over the first 80% of the scroll; the last part asks the question
+    var p = Math.min(1, P / 0.8);
+    var r5 = eio(ss(0.82, 0.94, P)), n3 = eio(ss(0.86, 0.97, P)), port = L.portrait;
+    var C1 = lcs(L.card1, L.c1b, r5), C2 = lcs(L.card2, L.c2b, r5);
     // headlines
-    var WIN = [[-1, 0, 0.15, 0.19], [0.18, 0.22, 0.46, 0.5], [0.49, 0.53, 0.66, 0.7], [0.7, 0.75, 9, 9]];
+    var WIN = [[-1, 0, 0.15, 0.19], [0.18, 0.22, 0.46, 0.5], [0.49, 0.53, 0.66, 0.7], [0.7, 0.75, 9, 9], [9, 9, 9, 9]];
     heads.forEach(function (h, i) {
       var w = WIN[i], o = ss(w[0], w[1], p) * (1 - ss(w[2], w[3], p));
+      if (i === 3) o *= 1 - ss(0.81, 0.85, P);
+      if (i === 4) o = ss(0.85, 0.9, P);
       h.style.opacity = o.toFixed(3);
       h.style.transform = 'translateY(' + ((1 - o) * (p > w[1] ? -14 : 14)).toFixed(1) + 'px)';
     });
 
     // the sheet rises, settles like a table, then flattens into the first tool card
     var rise = eio(ss(0.08, 0.26, p)), flat = eio(ss(0.54, 0.68, p));
-    var cs = lcs(lcs(L.start, L.table, rise), L.card1, flat);
-    cardTf(c1, cs, ss(0.08, 0.15, p));
+    var cs = lcs(lcs(L.start, L.table, rise), C1, flat);
+    cardTf(c1, cs, ss(0.08, 0.15, p) * (port ? 1 - r5 : 1));
     shTable.style.opacity = (1 - flat).toFixed(3);
     shCard.style.opacity = flat.toFixed(3);
     cover.style.transform = 'scaleY(' + (1 - ss(0.16, 0.3, p)).toFixed(4) + ')';
@@ -137,8 +167,10 @@
 
     // the second tool slides out from behind the first
     var two = eio(ss(0.66, 0.8, p));
-    var cs2 = lcs({ x: L.card1.x, y: L.card1.y, s: L.card1.s * 0.92, th: 0 }, L.card2, two);
-    cardTf(c2, cs2, ss(0.66, 0.7, p));
+    var cs2 = lcs({ x: L.card1.x, y: L.card1.y, s: L.card1.s * 0.92, th: 0 }, C2, two);
+    cardTf(c2, cs2, ss(0.66, 0.7, p) * (port ? 1 - r5 : 1));
+    // and a third, empty one for the visitor's team
+    cardTf(c3, { x: L.c3.x, y: L.c3.y + (1 - n3) * 40, s: L.c3.s * lerp(0.9, 1, n3), th: 0 }, ss(0.86, 0.92, P));
 
     // pins drop onto the plan
     var pinPos = PINS.map(function (q, k) {
@@ -177,6 +209,8 @@
       }
       y += Math.sin(clock * 0.0018 + i * 1.3) * 3 * (1 - toF) * inn;
       x = lerp(x, L.row[i][0], toF); y = lerp(y, L.row[i][1], toF); sc = lerp(sc, 40 / 64, toF);
+      var to5 = eio(ss(0.87 + i * 0.012, 0.95 + i * 0.012, P));
+      x = lerp(x, L.row5[i][0], to5); y = lerp(y, L.row5[i][1], to5) - Math.sin(to5 * Math.PI) * 40;
       el.style.opacity = inn.toFixed(3);
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) scale(' + (sc * (0.7 + 0.3 * back(inn))).toFixed(3) + ')';
       tags[i].style.opacity = (1 - ss(0.13, 0.18, p)).toFixed(3);
@@ -185,10 +219,15 @@
     // tool names and the team line
     labels.forEach(function (lb, i) {
       var o = ss(0.76 + i * 0.03, 0.84 + i * 0.03, p), w = labelSize[i][0];
-      lb.style.opacity = o.toFixed(3);
-      lb.style.transform = 'translate3d(' + (L.lab[i][0] - w / 2).toFixed(1) + 'px,' + (L.lab[i][1] + (1 - o) * 12).toFixed(1) + 'px,0)';
+      var lx = lerp(L.lab[i][0], L.lab5[i][0], r5), ly = lerp(L.lab[i][1], L.lab5[i][1], r5);
+      lb.style.opacity = (o * (port ? 1 - r5 : 1)).toFixed(3);
+      lb.style.transform = 'translate3d(' + (lx - w / 2).toFixed(1) + 'px,' + (ly + (1 - o) * 12).toFixed(1) + 'px,0)';
     });
-    var to = ss(0.8, 0.88, p);
+    var oc = ss(0.92, 0.98, P);
+    cta.style.opacity = oc.toFixed(3);
+    cta.style.visibility = oc > 0.02 ? 'visible' : 'hidden';
+    cta.style.transform = 'translate3d(' + L.ctaX.toFixed(1) + 'px,' + (L.ctaY + (1 - oc) * 14).toFixed(1) + 'px,0)';
+    var to = ss(0.8, 0.88, p) * (1 - ss(0.82, 0.86, P));
     team.style.opacity = to.toFixed(3);
     team.style.transform = 'translate3d(' + L.teamX.toFixed(1) + 'px,' + (L.teamY + 10 + (1 - to) * 8).toFixed(1) + 'px,0)';
   }
