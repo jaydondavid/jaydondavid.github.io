@@ -1027,7 +1027,7 @@ function pProps(m){const names={stanch:'Stanchion line',icon:ICON[m.k]?.n||'Symb
  if(m.type==='text')h+=fld(m,'t','Text','Type your label',true)+`<p>Tip: double-tap the label on the plan to type straight onto it.</p>`+rng(m,'fs','Text size',.6,6,.1)+tog(m,'bg','White box behind text');
  if(m.type==='arrow'&&m.measure)h+=`<p class="stat">${fmtFeet(Math.hypot(m.pts[2]-m.pts[0],m.pts[3]-m.pts[1])/ppf())}</p>`+fld(m,'label','Note (optional)','e.g. Clearance to exit');
  else if(m.type==='arrow')h+=fld(m,'label','Label (optional)','e.g. Guest flow')+rng(m,'sw','Thickness',.15,1.5,.05)+tog(m,'dash','Dashed line')+tog(m,'both','Arrowheads on both ends')+`<p>Drag the round handles to move each end.</p>`;
- if(m.type==='pin')h+=fld(m,'note','Note for the legend','e.g. Leaking ceiling tile, ABM ticket open',true)+rng(m,'sz','Size',.5,3,.1);
+ if(m.type==='pin')h+=fld(m,'note','Note for the legend','e.g. Leaking ceiling tile, ticket open',true)+rng(m,'sz','Size',.5,3,.1);
  h+=`<div class="fld" style="margin-bottom:0">Color</div>`+sws(m.c);
  if(['icon','furn','pin','zone','text'].includes(m.type))h+=gridBlock(m);
  h+=`<div class="acts"><button class="btn" data-act="dup"><i class="fa-solid fa-clone"></i>Duplicate</button><button class="btn warn" data-act="del"><i class="fa-solid fa-trash"></i>Delete</button></div>`;
