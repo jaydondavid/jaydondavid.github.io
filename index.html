@@ -99,22 +99,17 @@
   .b-sh-t, .b-sh-c { position: absolute; inset: 0; border-radius: inherit; z-index: -1; will-change: opacity; }
   .b-sh-t { box-shadow: 0 80px 120px -40px rgba(0,0,0,.28); }
   .b-sh-c { box-shadow: 0 36px 90px rgba(0,0,0,.10); opacity: 0; }
-  .b-two .b-sh-c { opacity: 1; }
-  .b-img { position: absolute; inset: 18px; border-radius: 22px; overflow: hidden; background: #fff; }
-  .b-cover { position: absolute; inset: 0; background: #fff; transform-origin: 50% 100%; will-change: transform; }
+  .b-tool .b-sh-c { opacity: 1; }
+  .b-tool img { object-fit: cover; object-position: left top; }
+  .b-board { background: transparent; }
+  .b-bg { position: absolute; inset: 0; border-radius: inherit; background: #fff radial-gradient(circle, #d2d2d7 1.7px, transparent 2px) 14px 14px / 28px 28px; will-change: opacity; }
+  .b-bg .b-sh-t, .b-bg .b-sh-c { border-radius: inherit; }
+  .b-stk { position: absolute; left: 0; top: 0; width: 178px; height: 152px; padding: 16px 17px; border-radius: 8px; background: var(--c); color: #1d1d1f; font: 600 21px/1.2 var(--font); letter-spacing: -0.015em; box-shadow: 0 1px 1px rgba(0,0,0,.05), 0 12px 26px -6px rgba(0,0,0,.16); opacity: 0; will-change: transform; }
+  .b-stk b { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--d); }
+  .b-tag { position: absolute; left: 0; top: 0; padding: 11px 22px; border-radius: 980px; background: #1d1d1f; color: #fff; font: 600 23px/1 var(--font); letter-spacing: -0.015em; white-space: nowrap; opacity: 0; will-change: transform; }  .b-img { position: absolute; inset: 18px; border-radius: 22px; overflow: hidden; background: #fff; }
   .b-img img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .b-plan { object-fit: contain; }
-  .b-shot { object-fit: cover; object-position: left top; opacity: 0; }
-  .b-two img { object-fit: cover; object-position: left top; }
-  .b-zone { position: absolute; left: 37%; top: 52%; width: 25%; height: 27%; border-radius: 14px; background: rgba(0,113,227,.10); border: 3px solid rgba(0,113,227,.55); transform-origin: 0 50%; transform: scaleX(0); display: grid; place-items: start; padding: 10px 14px; }
-  .b-zone span { font: 600 22px/1 var(--font); color: #0058b0; letter-spacing: -0.01em; }
-  .b-route { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .b-route path { fill: none; stroke: rgba(0,113,227,.55); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
   .b-av { position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font: 600 21px/1 var(--font); letter-spacing: 0; background: linear-gradient(var(--a), var(--b)); box-shadow: 0 8px 22px rgba(0,0,0,.16), 0 0 0 3px #fff; opacity: 0; will-change: transform; }
   .b-av em { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); font: 500 14px/1 var(--font); letter-spacing: -0.01em; color: var(--ink-2); white-space: nowrap; background: #fff; padding: 7px 12px; border-radius: 980px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
-  .b-pin { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,.25); opacity: 0; will-change: transform; }
-  .b-note { position: absolute; left: 0; top: 0; background: #fff; border-radius: 14px; padding: 9px 14px 10px; font-size: 14px; line-height: 1.3; letter-spacing: -0.01em; color: var(--ink); box-shadow: 0 12px 32px rgba(0,0,0,.13); white-space: nowrap; opacity: 0; will-change: transform; }
-  .b-note b { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
   .b-label { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; opacity: 0; }
   .b-label strong { display: block; font-family: var(--display); font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
   .b-label span { display: block; margin-top: 2px; font-size: 15px; color: var(--muted); letter-spacing: -0.01em; }
@@ -131,7 +126,7 @@
   .b-cta { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; }
   .b-head span { display: block; margin-bottom: 8px; font-size: 17px; font-weight: 600; color: var(--blue); letter-spacing: -0.01em; }
   .b-head p { margin: 0 auto; max-width: 15em; font-family: var(--display); font-size: clamp(32px, 5vw, 56px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; color: var(--ink); }
-  @media (max-width: 640px) { .b-note { font-size: 13px; padding: 8px 12px 9px; } .b-av em { font-size: 13px; } .b-label strong { font-size: 20px; } }
+  @media (max-width: 640px) { .b-av em { font-size: 13px; } .b-label strong { font-size: 20px; } }
 
   /* work */
   .work { background: var(--mist); padding: 100px 0 110px; }
@@ -225,31 +220,18 @@
 <section class="build" id="build" aria-label="How each tool gets built">
   <div class="build-stage">
     <div class="b-scene" aria-hidden="true">
-      <div class="b-card b-two"><i class="b-sh-c"></i><div class="b-img"><img src="img/fp-editor.jpg" alt="" decoding="async"></div></div>
+      <div class="b-card b-board"><div class="b-bg"><i class="b-sh-t"></i><i class="b-sh-c"></i></div></div>
       <div class="b-card b-new"><i class="b-sh-c"></i><div class="b-blank">
         <svg class="b-spark" viewBox="0 0 100 100"><defs><linearGradient id="bspk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2997ff"/><stop offset="1" stop-color="#a259ff"/></linearGradient></defs><path fill="url(#bspk)" d="M50 2C53 32 68 47 98 50C68 53 53 68 50 98C47 68 32 53 2 50C32 47 47 32 50 2Z"/></svg>
         <strong>Your team's tool</strong><span>Built with AI, around how you work</span>
       </div></div>
-      <div class="b-card b-one"><i class="b-sh-t"></i><i class="b-sh-c"></i><div class="b-img">
-        <img class="b-plan" src="img/plan.jpg" alt="" decoding="async">
-        <i class="b-cover"></i>
-        <div class="b-zone"><span>Stage</span></div>
-        <svg class="b-route" viewBox="0 0 1000 625" preserveAspectRatio="none"><path pathLength="1" d="M170 200 L620 125 L820 344 L720 500 L450 387 L300 512"/></svg>
-        <img class="b-shot" src="img/hero.jpg" alt="" decoding="async">
-      </div></div>
     </div>
     <div class="b-ov" aria-hidden="true">
-      <div class="b-note" data-pin="0"><b>Facilities</b>Loose cable at desk 12</div>
-      <div class="b-note" data-pin="1"><b>IT</b>Move the printer here</div>
-      <div class="b-note" data-pin="2"><b>Events</b>Stage needs 24 ft clear</div>
-      <div class="b-note" data-pin="4"><b>Safety</b>Exit sign out by the stairs</div>
       <div class="b-av" style="--a:#ff8a65;--b:#ff5a36">FA<em>Facilities</em></div>
       <div class="b-av" style="--a:#ffd166;--b:#f5a524">FD<em>Front desk</em></div>
       <div class="b-av" style="--a:#6ea8ff;--b:#2f6fe4">IT<em>IT</em></div>
       <div class="b-av" style="--a:#6ee7a0;--b:#22b35e">EV<em>Events</em></div>
       <div class="b-av" style="--a:#c9a3ff;--b:#9b5de5">SA<em>Safety</em></div>
-      <div class="b-label"><strong>SiteSweep</strong><span>Daily walks at four offices</span></div>
-      <div class="b-label"><strong>Floor Studio</strong><span>Event layouts and projects</span></div>
       <div class="b-team">Shaped by the team</div>
     </div>
     <div class="b-heads">
@@ -370,6 +352,6 @@
   dlg.querySelector('.x').addEventListener('click', function () { dlg.close(); });
 })();
 </script>
-<script src="js/build-scene.js?v=3" defer></script>
+<script src="js/build-scene.js?v=4" defer></script>
 </body>
 </html>
