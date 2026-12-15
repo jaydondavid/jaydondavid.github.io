@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jaydon David | Workplace and Facilities Operations, Built with AI</title>
-<meta name="description" content="Jaydon David manages workplace and facilities operations for four corporate offices and builds his team's tools with AI. Try the live demos.">
+<title>Jaydon David | AI Tools for Workplace and Operations Teams</title>
+<meta name="description" content="I build simple AI tools around how workplace, facilities and event teams already work. Real tools, in use at four corporate offices. Try the live demos.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Jaydon David | Workplace and Facilities Operations, Built with AI">
-<meta property="og:description" content="Workplace and facilities operations for four corporate offices, and the tools behind them, built with Claude. Try the live demos.">
+<meta property="og:title" content="Jaydon David | AI Tools for Workplace and Operations Teams">
+<meta property="og:description" content="I build simple AI tools around how workplace, facilities and event teams already work. Real tools, in use at four corporate offices. Try the live demos.">
 <meta property="og:url" content="https://jaydondavid.github.io/">
 <meta property="og:image" content="https://jaydondavid.github.io/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -61,13 +61,14 @@
   .nav ul a { color: var(--ink-2); }
   .nav ul a:hover { color: var(--ink); text-decoration: none; }
   @media (max-width: 640px) { .nav ul { gap: 18px; } }
+  @media (max-width: 420px) { .nav-in { padding: 0 16px; } .nav .me { font-size: 16px; } .nav ul { gap: 13px; } }
 
   /* shared */
   .inner { max-width: 1024px; margin: 0 auto; padding: 0 22px; }
   .center { text-align: center; }
   h1, h2, h3 { font-family: var(--display); margin: 0; }
   h2 { font-size: clamp(36px, 5.4vw, 56px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; }
-  .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.32; color: var(--muted); font-weight: 500; letter-spacing: -0.015em; }
+  .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.32; color: var(--muted); font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; }
   .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
   .pill {
     display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
@@ -80,7 +81,7 @@
 
   /* hero */
   .hero { padding: 104px 0 96px; }
-  .hero h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 700; }
+  .hero h1 { max-width: 15em; margin: 0 auto; font-size: clamp(40px, 6.4vw, 72px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 700; text-wrap: balance; }
   .hero .lede {
     margin: 22px auto 0; max-width: 31em; font-size: clamp(19px, 2.3vw, 26px); line-height: 1.32;
     color: var(--muted); letter-spacing: -0.015em; font-weight: 500;
@@ -158,7 +159,8 @@
     background: rgba(255,255,255,.16); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; display: grid; place-items: center;
   }
   .film .x:hover { background: rgba(255,255,255,.28); }
-  .card .go a::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
+  .card .go a.demo::after { content: ""; position: absolute; inset: 0; border-radius: 28px; }
+  .card .go a.story { position: relative; z-index: 1; }
   .card .go a:hover { text-decoration: underline; }
   .work .note { margin: 28px 0 0; color: var(--muted); font-size: 14px; letter-spacing: -0.01em; }
   @media (max-width: 1060px) and (min-width: 761px) { .cards { grid-template-columns: 1fr; max-width: 720px; } }
@@ -175,6 +177,15 @@
   .ai-grid h3 { font-size: 24px; line-height: 1.16; letter-spacing: -0.022em; color: #f5f5f7; font-weight: 700; }
   .ai-grid p { margin: 10px 0 0; color: var(--night-text); font-size: 17px; line-height: 1.45; }
   @media (max-width: 760px) { .ai-grid { grid-template-columns: 1fr; gap: 32px; } }
+
+  /* help */
+  .help { background: var(--mist); padding: 110px 0; }
+  .help .steps h3 { color: var(--ink); }
+  .help .steps p { color: var(--ink-2); }
+  .help .steps .n { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 18px; border-radius: 50%; background: var(--blue); color: #fff; font: 600 17px/1 var(--display); letter-spacing: 0; }
+  .help .fit { margin: 64px auto 0; padding-top: 40px; border-top: 1px solid #d2d2d7; max-width: 760px; }
+  .help .fit p { margin: 0; font-size: 19px; color: var(--ink); font-weight: 500; letter-spacing: -0.015em; }
+  .help .fit .trust { margin-top: 8px; font-size: 15px; color: var(--muted); font-weight: 400; letter-spacing: -0.01em; }
 
   /* about */
   .about { padding: 110px 0; }
@@ -199,18 +210,19 @@
     <a class="me" href="./">Jaydon David</a>
     <ul>
       <li><a href="#work">Work</a></li>
+      <li><a href="#help">How I help</a></li>
       <li><a href="#about">About</a></li>
-      <li><a href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">LinkedIn</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
   </div>
 </nav>
 
 <header class="hero center">
   <div class="inner">
-    <h1>Workplace and facilities<br> operations, built with AI.</h1>
-    <p class="lede">I manage operations across four corporate offices. I also build the tools my team uses every day, with Claude.</p>
+    <h1>Your team's manual work, turned into tools they actually use.</h1>
+    <p class="lede">I run workplace operations across four corporate offices and build my team's tools with AI. I can do the same for yours.</p>
     <div class="btns">
-      <a class="pill" href="#work">See my work</a>
+      <a class="pill" href="#work">See the tools</a>
       <a class="pill ghost" href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">Connect on LinkedIn</a>
     </div>
   </div>
@@ -248,7 +260,7 @@
 <section class="work" id="work" aria-labelledby="work-title">
   <div class="inner center">
     <h2 id="work-title">Tools I built for my team.</h2>
-    <p class="sub">Each one helps us collect accurate data on site and spend less time turning it into reports.</p>
+    <p class="sub">Each one replaced a slow, manual process. Here's what changed.</p>
   </div>
   <ul class="cards">
     <li class="card">
@@ -257,7 +269,7 @@
         <h3>SiteSweep</h3>
         <p>A daily walk tool for the office. Pin each issue on the floor plan, assign an owner, and complete four safety checks. The report shows open issues by owner and average days to fix, and exports to Excel.</p>
         <p class="proof">Used on daily walks at four offices since October 2026.</p>
-        <p class="go"><a href="gemba-walk/">Try the demo &rsaquo;</a><button class="watch" type="button" data-src="films/gemba-walk.mp4?v=ss1" data-poster="films/gemba-walk.jpg?v=ss1" data-title="SiteSweep"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.6v10.8c0 .8.9 1.3 1.6.8l8.4-5.4c.6-.4.6-1.2 0-1.6L2.6.8C1.9.3 1 .8 1 1.6z" fill="currentColor"/></svg>Watch the film <span>1:14</span></button></p>
+        <p class="go"><a class="demo" href="gemba-walk/">Try the demo &rsaquo;</a><a class="story" href="gemba-walk/story.html">Read the story</a><button class="watch" type="button" data-src="films/gemba-walk.mp4?v=ss1" data-poster="films/gemba-walk.jpg?v=ss1" data-title="SiteSweep"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.6v10.8c0 .8.9 1.3 1.6.8l8.4-5.4c.6-.4.6-1.2 0-1.6L2.6.8C1.9.3 1 .8 1 1.6z" fill="currentColor"/></svg>Watch the film <span>1:14</span></button></p>
       </div>
     </li>
     <li class="card">
@@ -266,37 +278,68 @@
         <h3>Floor Studio</h3>
         <p>Clean up a floor plan, then lay out tables, stanchions, zones and measurements. Export a PDF you can reopen later and keep editing.</p>
         <p class="proof">Built for my team's event layouts and facilities projects.</p>
-        <p class="go"><a href="floor-plan/">Try the demo &rsaquo;</a><button class="watch" type="button" data-src="films/floor-plan.mp4?v=fs1" data-poster="films/floor-plan.jpg?v=fs1" data-title="Floor Studio"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.6v10.8c0 .8.9 1.3 1.6.8l8.4-5.4c.6-.4.6-1.2 0-1.6L2.6.8C1.9.3 1 .8 1 1.6z" fill="currentColor"/></svg>Watch the film <span>1:14</span></button></p>
+        <p class="go"><a class="demo" href="floor-plan/">Try the demo &rsaquo;</a><a class="story" href="floor-plan/story.html">Read the story</a><button class="watch" type="button" data-src="films/floor-plan.mp4?v=fs1" data-poster="films/floor-plan.jpg?v=fs1" data-title="Floor Studio"><svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1 1.6v10.8c0 .8.9 1.3 1.6.8l8.4-5.4c.6-.4.6-1.2 0-1.6L2.6.8C1.9.3 1 .8 1 1.6z" fill="currentColor"/></svg>Watch the film <span>1:14</span></button></p>
       </div>
     </li>
   </ul>
   <div class="inner center"><p class="note">Each demo uses sample data and opens in your browser. No sign-in needed.</p></div>
 </section>
 
-<section class="ai" id="ai" aria-labelledby="ai-title">
+<section class="ai" id="problem" aria-labelledby="ai-title">
   <div class="inner">
-    <h2 id="ai-title" class="center">How I use AI.</h2>
+    <h2 id="ai-title" class="center">Most teams have AI.<br> Few know where it fits.</h2>
     <ul class="ai-grid">
       <li>
-        <h3>Built with the team.</h3>
-        <p>Each tool starts with the people who will use it. I work alongside them, learn what they need, and build from there.</p>
+        <h3>The work lives in five places.</h3>
+        <p>Notes in texts, checklists on paper, and a report someone rebuilds by hand every week.</p>
       </li>
       <li>
-        <h3>Improved by their feedback.</h3>
-        <p>Once a tool is in use, the team tells me what works and what doesn't. I keep updating it until it fits how they work.</p>
+        <h3>AI feels like one more thing.</h3>
+        <p>People try a chatbot, get a generic answer, and go back to the spreadsheet.</p>
       </li>
       <li>
-        <h3>Data stays private.</h3>
-        <p>Client and company information never goes into the public demos.</p>
+        <h3>Off-the-shelf tools don't fit.</h3>
+        <p>They're built for someone else's process, so the team ends up working around them.</p>
       </li>
     </ul>
+  </div>
+</section>
+
+<section class="help" id="help" aria-labelledby="help-title">
+  <div class="inner">
+    <h2 id="help-title" class="center">How we'd work together.</h2>
+    <p class="sub center">One tool at a time, built with the people who will use it.</p>
+    <ol class="ai-grid steps">
+      <li>
+        <span class="n" aria-hidden="true">1</span>
+        <h3>Walk the work.</h3>
+        <p>I spend time with your team, see how the work really gets done, and find where the hours go.</p>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">2</span>
+        <h3>Build one tool together.</h3>
+        <p>We start with the most painful task. Your team shapes it and tests it as it's built.</p>
+      </li>
+      <li>
+        <span class="n" aria-hidden="true">3</span>
+        <h3>Roll it out and teach.</h3>
+        <p>The team learns to use it, and to use AI on their own, so it keeps improving after I leave.</p>
+      </li>
+    </ol>
+    <div class="fit center">
+      <p>Good fit for workplace, facilities, front desk and event teams in corporate offices.</p>
+      <p class="trust">Your data stays yours. Client and company information never goes into public demos.</p>
+      <div class="btns">
+        <a class="pill" href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">Connect on LinkedIn</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="about center" id="about" aria-labelledby="about-title">
   <div class="inner">
     <h2 id="about-title">From luxury hotels to workplace experience and facilities.</h2>
-    <p class="sub">Seven years in hotels taught me how a building runs, from the front desk to engineering, and how to take care of the people in it. Today I bring that to workplace experience and facilities across four corporate offices.</p>
+    <p class="sub">Seven years in luxury hotels taught me how a building runs, from the front desk to engineering, and that the best service is the kind guests never have to ask for. I bring that same standard to offices, and to the tools I build for the teams who run them.</p>
     <div class="cv">
       <div>
         <span class="when">2024 to now</span>
@@ -315,7 +358,7 @@
 <section class="contact center" id="contact" aria-labelledby="contact-title">
   <div class="inner">
     <h2 id="contact-title">Let's talk.</h2>
-    <p class="sub">Questions about workplace and facilities operations, or how these tools are built? Reach me on LinkedIn.</p>
+    <p class="sub">Have a process your team keeps doing by hand? Tell me about it on LinkedIn. I'll tell you honestly whether a tool would help.</p>
     <div class="btns">
       <a class="pill" href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">Connect on LinkedIn</a>
     </div>
@@ -324,7 +367,7 @@
 </main>
 
 <footer>
-  <div class="inner">Built with Claude and hosted on GitHub Pages. Demos use a fictional office and sample data.</div>
+  <div class="inner">Built with Claude and hosted on GitHub Pages. Demos use a fictional office and sample data. <a href="https://www.linkedin.com/in/jaydonbdavid/" rel="noopener">LinkedIn</a></div>
 </footer>
 
 <dialog class="film" id="film" aria-label="Film">

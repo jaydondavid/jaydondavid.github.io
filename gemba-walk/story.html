@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SiteSweep: the story | Jaydon David</title>
+<meta name="description" content="How SiteSweep came to be: a daily walk tool built for my team and used on daily walks at four offices since October 2026.">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SiteSweep: the story | Jaydon David">
+<meta property="og:description" content="How SiteSweep came to be: a daily walk tool built for my team and used on daily walks at four offices since October 2026.">
+<meta property="og:url" content="https://jaydondavid.github.io/gemba-walk/story.html">
+<meta property="og:image" content="https://jaydondavid.github.io/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://jaydondavid.github.io/gemba-walk/story.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2214%22 fill=%22%230071e3%22/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #1d1d1f; --ink-2: #424245; --muted: #6e6e73; --mist: #f5f5f7;
+    --blue: #0071e3; --blue-hover: #0077ed; --link: #0066cc;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.47 var(--font); letter-spacing: -0.022em; -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 3px solid rgba(0, 113, 227, .55); outline-offset: 3px; border-radius: 4px; }
+  .nav { position: sticky; top: 0; z-index: 10; background: rgba(251, 251, 253, .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, .08); }
+  .nav-in { max-width: 1024px; margin: 0 auto; height: 52px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; }
+  .nav .me { color: var(--ink); font-weight: 600; }
+  .nav .me:hover { text-decoration: none; }
+  .nav .back { font-size: 13px; color: var(--ink-2); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 22px; }
+  header.wrap { padding-top: 88px; padding-bottom: 48px; text-align: center; }
+  .kicker { display: block; margin-bottom: 8px; font-size: 17px; font-weight: 600; color: var(--blue); letter-spacing: -0.01em; }
+  h1, h2 { font-family: var(--display); margin: 0; }
+  h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 700; }
+  .sub { margin: 14px auto 0; max-width: 28em; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.32; color: var(--muted); font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; }
+  .shot { max-width: 960px; margin: 0 auto; padding: 0 22px; }
+  .shot img { width: 100%; border-radius: 22px; box-shadow: 0 20px 50px rgba(0,0,0,.10); }
+  article.wrap { padding-top: 72px; padding-bottom: 24px; }
+  section + section { margin-top: 48px; }
+  h2 { font-size: 28px; line-height: 1.14; letter-spacing: -0.025em; font-weight: 700; }
+  article p { margin: 12px 0 0; color: var(--ink-2); }
+  ul.changed { margin: 14px 0 0; padding: 0; list-style: none; }
+  ul.changed li { position: relative; padding-left: 26px; color: var(--ink-2); }
+  ul.changed li + li { margin-top: 10px; }
+  ul.changed li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+  .try { background: var(--mist); margin-top: 72px; padding: 80px 0 90px; text-align: center; }
+  .try h2 { font-size: clamp(32px, 4.6vw, 48px); line-height: 1.08; letter-spacing: -0.035em; }
+  .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 11px 22px; border-radius: 980px; font-size: 17px; background: var(--blue); color: #fff; border: 1px solid var(--blue); }
+  .pill:hover { background: var(--blue-hover); text-decoration: none; }
+  .pill.ghost { background: transparent; color: var(--blue); }
+  .pill.ghost:hover { background: var(--blue); color: #fff; }
+  .try .note { margin: 22px 0 0; color: var(--muted); font-size: 14px; }
+  footer { background: var(--mist); }
+  footer .wrap { max-width: 1024px; border-top: 1px solid #d2d2d7; padding-top: 18px; padding-bottom: 28px; font-size: 12px; color: var(--muted); letter-spacing: -0.01em; }
+  @media (max-width: 640px) { header.wrap { padding-top: 56px; padding-bottom: 36px; } article.wrap { padding-top: 48px; } .try { margin-top: 56px; padding: 64px 0 72px; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <div class="nav-in">
+    <a class="me" href="../">Jaydon David</a>
+    <a class="back" href="../#work">&lsaquo; All tools</a>
+  </div>
+</nav>
+<main>
+<header class="wrap">
+  <span class="kicker">The story</span>
+  <h1>SiteSweep</h1>
+  <p class="sub">A daily walk tool, built for my team. Used on daily walks at four offices since October 2026.</p>
+</header>
+<div class="shot"><img src="../img/hero.jpg" width="2000" height="1162" alt="SiteSweep: an office floor plan with numbered issue pins next to four required safety checks."></div>
+<article class="wrap">
+  <section>
+    <h2>The problem.</h2>
+    <p>Every day, someone walks each office and notes what needs fixing. Those notes ended up in five places.</p>
+    <p>Nobody was sure who owned each fix, and it was hard to show the exits had been checked.</p>
+  </section>
+
+  <section>
+    <h2>What I built.</h2>
+    <p>A walk tool, built with the team around how they already walk the floor. Pin each issue on the floor plan, assign an owner, and complete four safety checks. The report builds itself, and exports to Excel or copies a summary for email.</p>
+  </section>
+
+  <section>
+    <h2>How the team uses it.</h2>
+    <p>On the daily walk at four offices, since October 2026.</p>
+  </section>
+
+  <section>
+    <h2>What changed.</h2>
+    <ul class="changed">
+      <li>Walk notes live in one place, pinned to the spot on the floor plan.</li>
+      <li>Every issue has an owner, and the report shows what is still open for each one.</li>
+      <li>The four safety checks, including exit routes and exit signs, are part of every walk, so they are on every report.</li>
+    </ul>
+  </section>
+</article>
+<section class="try" aria-labelledby="try-title">
+  <div class="wrap">
+    <h2 id="try-title">Try it.</h2>
+    <div class="btns">
+      <a class="pill" href="./">Try the demo</a>
+      <a class="pill ghost" href="../films/gemba-walk.mp4">Watch the film (1:14)</a>
+    </div>
+    <p class="note">The demo uses a fictional office and sample data. No sign-in needed.</p>
+  </div>
+</section>
+</main>
+<footer>
+  <div class="wrap">Built with Claude and hosted on GitHub Pages. <a href="../#contact">Talk to me about your team</a></div>
+</footer>
+</body>
+</html>
